@@ -75,6 +75,13 @@ class GeometryTest {
     }
 
     @Test
+    fun aRotationAboutSeveralAxesIsAtZeroDegreesFromItself() {
+        val n = 1f / kotlin.math.sqrt(54f)
+        val q = Rot(2f * n, 3f * n, 4f * n, 5f * n)
+        assertEquals(0f, q.angleTo(q), 0f)
+    }
+
+    @Test
     fun verySmallAnglesAreNotLostToRounding() {
         val a = Rot.aboutY(20f)
         assertEquals(0f, a.angleTo(a), 0f)

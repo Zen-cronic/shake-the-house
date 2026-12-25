@@ -1,7 +1,5 @@
 package com.kaungzinhein.shakethehouse.model
 
-import kotlin.math.ceil
-
 /** One moment of a shake: where the floor is, in metres from where it started. */
 data class ShakeSample(val timeMs: Float, val x: Float, val y: Float, val z: Float) {
     val position get() = Vec3(x, y, z)
@@ -38,30 +36,54 @@ class ShakeRecording(samples: List<ShakeSample>) {
         return a.position + (b.position - a.position) * k
     }
 
-    fun stepCount(stepSeconds: Float): Int = ceil((durationSeconds / stepSeconds).toDouble()).toInt() + 1
+    /** Number of physics steps that cover the recording: 420 for seven seconds at 60 steps a second. */
+    fun stepCount(stepSeconds: Float): Int =
+        Math.round(durationSeconds.toDouble() / stepSeconds.toDouble()).toInt().coerceAtLeast(1)
 
     /**
-     * Floor acceleration at each simulation step, in metres per second squared: the second
-     * difference of the positions, then a five point weighted average so a noisy recording does
-     * not turn into spikes, then a cap at [limit]. The first and last entries are zero.
+     * Floor acceleration for each physics step, in metres per second squared.
+     *
+     * It is worked out once at the recording's own sample spacing: the second difference of the
+     * positions, then a five point weighted average so a noisy recording does not turn into
+     * spikes. That curve is then read off at each step's time and capped at [limit], so the same
+     * shake is applied whatever the step length. The first entry is zero.
      */
     fun accelerationPerStep(stepSeconds: Float, limit: Float): List<Vec3> {
+        val own = ownAcceleration()
+        val spacing = durationSeconds.toDouble() / (samples.size - 1)
         val steps = stepCount(stepSeconds)
-        val raw = ArrayList<Vec3>(steps)
-        val inv = 1f / (stepSeconds * stepSeconds)
-        for (k in 0 until steps) {
-            val t = k * stepSeconds
-            raw.add((positionAt(t + stepSeconds) - positionAt(t) * 2f + positionAt(t - stepSeconds)) * inv)
-        }
         val out = ArrayList<Vec3>(steps)
         for (k in 0 until steps) {
-            var sum = Vec3.ZERO
-            for ((offset, weight) in SMOOTHING) sum += raw[(k + offset).coerceIn(0, steps - 1)] * weight
-            out.add(cap(sum, limit))
+            val at = (k * stepSeconds.toDouble() / spacing).coerceIn(0.0, (own.size - 1).toDouble())
+            val nearest = Math.round(at)
+            val value = if (Math.abs(at - nearest) < 1e-4) {
+                own[nearest.toInt()]
+            } else {
+                val lo = Math.floor(at).toInt()
+                val hi = (lo + 1).coerceAtMost(own.size - 1)
+                own[lo] + (own[hi] - own[lo]) * (at - lo).toFloat()
+            }
+            out.add(cap(value, limit))
         }
         out[0] = Vec3.ZERO
-        out[steps - 1] = Vec3.ZERO
         return out
+    }
+
+    /** Acceleration at each stored sample, taking the samples as evenly spaced. Zero at both ends. */
+    private fun ownAcceleration(): List<Vec3> {
+        val n = samples.size
+        val spacing = durationSeconds / (n - 1)
+        val inv = 1f / (spacing * spacing)
+        fun position(i: Int) = samples[i.coerceIn(0, n - 1)].position
+        val raw = List(n) { i -> (position(i + 1) - position(i) * 2f + position(i - 1)) * inv }
+        val smooth = MutableList(n) { i ->
+            var sum = Vec3.ZERO
+            for ((offset, weight) in SMOOTHING) sum += raw[(i + offset).coerceIn(0, n - 1)] * weight
+            sum
+        }
+        smooth[0] = Vec3.ZERO
+        smooth[n - 1] = Vec3.ZERO
+        return smooth
     }
 
     fun toCsv(): String = buildString {

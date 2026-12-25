@@ -111,5 +111,10 @@ object RunComparison {
         }
     }
 
+    /** True when every run ended the same way: the same pieces tipped, in the same places, with the same way-out state. */
     fun sameOutcome(runs: List<Outcome>): Boolean = runs.map { it.signature() }.distinct().size <= 1
+
+    /** True when every piece also passed through the same places on the way, in every run. */
+    fun samePlacesReached(runs: List<Outcome>): Boolean =
+        runs.map { run -> run.items.joinToString(";") { "${it.id}:${it.reached.sortedBy { p -> p.ordinal }}" } }.distinct().size <= 1
 }

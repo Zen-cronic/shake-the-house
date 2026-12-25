@@ -137,6 +137,16 @@ class OutcomeTest {
     }
 
     @Test
+    fun runsThatEndTheSameButPassedThroughDifferentPlacesAreToldApart() {
+        val a = PlaceTracker(layout).outcome(start)
+        val tracker = PlaceTracker(layout)
+        tracker.observe(start + (Room.SHELF to shelfDown))
+        val b = tracker.outcome(start)
+        assertTrue(RunComparison.sameOutcome(listOf(a, b)))
+        assertFalse(RunComparison.samePlacesReached(listOf(a, b)))
+    }
+
+    @Test
     fun runsThatEndDifferentlyAreNotTheSameOutcome() {
         val a = PlaceTracker(layout).outcome(start)
         val b = PlaceTracker(layout).outcome(start + (Room.SHELF to shelfDown))

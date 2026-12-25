@@ -36,12 +36,14 @@ data class Rot(val x: Float, val y: Float, val z: Float, val w: Float) {
      * rotation between the two, which stays exact for the very small angles a resting piece has.
      */
     fun angleTo(other: Rot): Float {
-        val rx = w * other.x - x * other.w - y * other.z + z * other.y
-        val ry = w * other.y + x * other.z - y * other.w - z * other.x
-        val rz = w * other.z - x * other.y + y * other.x - z * other.w
-        val rw = w * other.w + x * other.x + y * other.y + z * other.z
-        val turn = sqrt((rx * rx + ry * ry + rz * rz).toDouble())
-        return Math.toDegrees(2.0 * atan2(turn, abs(rw).toDouble())).toFloat()
+        val ax = x.toDouble(); val ay = y.toDouble(); val az = z.toDouble(); val aw = w.toDouble()
+        val bx = other.x.toDouble(); val by = other.y.toDouble(); val bz = other.z.toDouble(); val bw = other.w.toDouble()
+        val rx = (aw * bx - ax * bw) + (az * by - ay * bz)
+        val ry = (aw * by - ay * bw) + (ax * bz - az * bx)
+        val rz = (aw * bz - az * bw) + (ay * bx - ax * by)
+        val rw = aw * bw + ax * bx + ay * by + az * bz
+        val turn = Math.sqrt(rx * rx + ry * ry + rz * rz)
+        return Math.toDegrees(2.0 * atan2(turn, Math.abs(rw))).toFloat()
     }
 
     companion object {

@@ -67,13 +67,38 @@ class ShakeRecordingTest {
     }
 
     @Test
-    fun accelerationHasOneEntryPerStepAndStartsAndEndsAtZero() {
+    fun accelerationHasOneEntryPerStepAndStartsAtZero() {
         val recording = sine()
         val acceleration = recording.accelerationPerStep(step, limit = 100f)
         assertEquals(recording.stepCount(step), acceleration.size)
         assertEquals(Vec3.ZERO, acceleration.first())
-        assertEquals(Vec3.ZERO, acceleration.last())
     }
+
+    @Test
+    fun sevenSecondsAtSixtyStepsASecondIsFourHundredAndTwentySteps() {
+        val recording = ShakeRecording((0..420).map { ShakeSample(it * 1000f / 60f, 0f, 0f, 0f) })
+        assertEquals(420, recording.stepCount(step))
+        assertEquals(630, recording.stepCount(1f / 90f))
+        assertEquals(427, recording.stepCount(1f / 61f))
+    }
+
+    @Test
+    fun theSameShakeIsAppliedWhateverTheStepLength() {
+        val recording = rampedSine()
+        val at60 = recording.accelerationPerStep(1f / 60f, 100f).maxOf { it.length() }
+        for (stepsPerSecond in listOf(72f, 90f, 240f)) {
+            val peak = recording.accelerationPerStep(1f / stepsPerSecond, 100f).maxOf { it.length() }
+            assertEquals("at $stepsPerSecond steps a second", at60, peak, at60 * 0.01f)
+        }
+    }
+
+    /** Three seconds of a 1 Hz sine that grows from nothing and dies away again, like a stored shake. */
+    private fun rampedSine(): ShakeRecording =
+        ShakeRecording((0..180).map { i ->
+            val t = i / 60f
+            val envelope = sin(PI.toFloat() * t / 3f)
+            ShakeSample(t * 1000f, 0.1f * envelope * envelope * sin(2f * PI.toFloat() * t), 0f, 0f)
+        })
 
     @Test
     fun accelerationIsCappedAtTheLimit() {
