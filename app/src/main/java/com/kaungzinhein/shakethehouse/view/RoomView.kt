@@ -49,6 +49,17 @@ class RoomView {
 
     fun isGrabTarget(entity: Entity): Boolean = entity.id in grabTargets
 
+    /** Removes the drawn room and frees its materials. The view cannot be used afterwards. */
+    fun destroy() {
+        root.destroy()
+        materials.values.forEach { it.close() }
+        materials.clear()
+        items.clear()
+        grabTargets.clear()
+        furniture = null
+        shown = null
+    }
+
     /** Draws the furniture of [layout]. Redraws only when the furniture itself changed. */
     fun showLayout(layout: RoomLayout) {
         if (layout.items == shown) {

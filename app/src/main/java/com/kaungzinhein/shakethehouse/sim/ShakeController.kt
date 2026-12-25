@@ -62,19 +62,26 @@ class ShakeController(
     private var layout: RoomLayout = Room.layout(Fixes())
     private var started = false
     private var run: Run? = null
+    private var queued: Queued? = null
     private var test: Test? = null
     private var zoom = 0f
     private var grabPath = 0f
     private var grabOffset = Vec3.ZERO
     private var grabbing = false
+    private var grabHasStartedAShake = false
     private var table = fixedTable ?: DEFAULT_TABLE
     private var eye = fixedEye ?: DEFAULT_EYE
     private var tablePlaced = fixedTable != null
     private var framesWithoutHead = 0
 
+    /** A run that has been asked for and starts at the top of the next frame. */
+    private class Queued(val fixes: Fixes, val gain: Float, val trigger: String)
+
     private class Run(val layout: RoomLayout, val fixes: Fixes, val gain: Float, val trigger: String) {
         val tracker = PlaceTracker(layout)
         val frameMs = ArrayList<Float>()
+        var frames = 0
+        var invalid: String? = null
         var framesWithoutStep = 0
         var framesWithManySteps = 0
         var restReference: Map<String, Pose>? = null
@@ -89,6 +96,7 @@ class ShakeController(
     private class Test(val runs: Int, val fixes: Fixes, val gain: Float) {
         val outcomes = ArrayList<Outcome>()
         val hashes = ArrayList<String>()
+        var invalidRuns = 0
     }
 
     fun start() {
@@ -99,13 +107,16 @@ class ShakeController(
             "peak_floor_accel=${fmt(floorAcceleration.maxOf { it.length() })}")
     }
 
-    val isRunning: Boolean get() = run != null
+    val isRunning: Boolean get() = run != null || queued != null
 
-    /** Shakes a fresh room once with the stored shake and keeps the result for the panel. */
-    fun startShake(trigger: String, gain: Float = 1f) {
-        if (!started || run != null) return
-        rebuild()
-        run = Run(layout, panel.fixes, gain, trigger)
+    /**
+     * Shakes a fresh room once with the stored shake and keeps the result for the panel.
+     * Every run, whoever asks for it, is built at the same point of a frame (see [onFrame]),
+     * so a run started by hand and a run in a repeat test go through the same steps.
+     */
+    fun startShake(trigger: String) {
+        if (!started || isRunning) return
+        queued = Queued(panel.fixes, 1f, trigger)
         panel.phase = Phase.SETTLING
     }
 
@@ -114,16 +125,17 @@ class ShakeController(
         if (!started) return
         stop()
         panel.fixes = fixes
-        test = Test(runs.coerceAtLeast(1), fixes, gain)
-        panel.testRuns = test!!.runs
+        val next = Test(runs.coerceAtLeast(1), fixes, gain)
+        test = next
+        panel.testRuns = next.runs
         panel.testRun = 1
-        rebuild()
-        run = Run(layout, fixes, gain, "test")
+        queued = Queued(fixes, gain, "test")
         panel.phase = Phase.SETTLING
     }
 
     fun stop() {
         run = null
+        queued = null
         test = null
         panel.testRun = 0
         panel.testRuns = 0
@@ -176,6 +188,7 @@ class ShakeController(
     /** The hand has taken hold of the model. */
     fun onGrabStart() {
         grabbing = true
+        grabHasStartedAShake = false
         grabPath = 0f
         grabOffset = Vec3.ZERO
     }
@@ -190,7 +203,9 @@ class ShakeController(
         val moved = grabOffset + delta
         val reach = moved.length()
         grabOffset = if (reach > GRAB_NUDGE_LIMIT) moved * (GRAB_NUDGE_LIMIT / reach) else moved
-        if (grabPath >= GRAB_START_PATH && run == null && panel.viewMode == ViewMode.TABLE) {
+        // One hold starts one shake, however long the hand keeps moving.
+        if (grabPath >= GRAB_START_PATH && !grabHasStartedAShake && !isRunning && panel.viewMode == ViewMode.TABLE) {
+            grabHasStartedAShake = true
             Log.i(TAG, "GRAB start path_m=${fmt(grabPath)}")
             startShake("hand")
         }
@@ -202,6 +217,12 @@ class ShakeController(
 
     fun onFrame(deltaSeconds: Float) {
         if (!started) return
+        queued?.let { next ->
+            queued = null
+            panel.fixes = next.fixes
+            rebuild()
+            run = Run(layout, next.fixes, next.gain, next.trigger)
+        }
         val stepped = sim.pollSteps()
         val active = run
         if (active != null) {
@@ -222,9 +243,14 @@ class ShakeController(
     }
 
     private fun advance(active: Run, stepped: Int, deltaSeconds: Float) {
-        active.frameMs.add(deltaSeconds * 1000f)
+        // The first frame's time covers work done before this run began, so it is left out.
+        if (active.frames++ > 0) active.frameMs.add(deltaSeconds * 1000f)
         if (stepped == 0) active.framesWithoutStep++
-        if (stepped > 1) active.framesWithManySteps++
+        if (stepped > 1) {
+            // A frame with more than one step means a push was held for too long: the run does not count.
+            active.framesWithManySteps++
+            active.invalid = "more than one physics step in a frame"
+        }
 
         val done = sim.steps
         val shakeEnd = settleSteps + floorAcceleration.size
@@ -258,6 +284,7 @@ class ShakeController(
             active.endDriftCm = maxOf(active.endDriftCm, cm)
             active.endDriftDegrees = maxOf(active.endDriftDegrees, degrees)
         }
+        if (done > end) active.invalid = active.invalid ?: "ran past the last step"
         if (done >= end) finish(active, poses)
     }
 
@@ -265,46 +292,61 @@ class ShakeController(
         val outcome = active.tracker.outcome(poses)
         val hash = stateHash(poses)
         val currentTest = test
-        val index = (currentTest?.outcomes?.size ?: 0) + 1
+        val index = (currentTest?.let { it.outcomes.size + it.invalidRuns } ?: 0) + 1
         Log.i(TAG, "RUN " + runJson(active, outcome, hash, index, currentTest?.runs ?: 1))
-        sim.setFloorAcceleration(Vec3.ZERO)
         run = null
+        // What is on show is what was measured: the physics room is put away until the next run.
+        sim.destroy()
+        val valid = active.invalid == null
+        if (valid) showResult(active, outcome)
         if (currentTest == null) {
-            if (active.fixes == Fixes()) {
-                panel.before = outcome
-                panel.after = null
-            } else {
-                panel.after = outcome
-            }
             panel.phase = Phase.IDLE
             return
         }
-        currentTest.outcomes.add(outcome)
-        currentTest.hashes.add(hash)
-        if (currentTest.outcomes.size < currentTest.runs) {
-            panel.testRun = currentTest.outcomes.size + 1
-            rebuild()
-            run = Run(layout, currentTest.fixes, currentTest.gain, "test")
+        if (valid) {
+            currentTest.outcomes.add(outcome)
+            currentTest.hashes.add(hash)
+        } else {
+            currentTest.invalidRuns++
+        }
+        val done = currentTest.outcomes.size + currentTest.invalidRuns
+        if (done < currentTest.runs) {
+            panel.testRun = done + 1
+            queued = Queued(currentTest.fixes, currentTest.gain, "test")
             panel.phase = Phase.SETTLING
             return
         }
         val spread = RunComparison.spread(currentTest.outcomes)
         val summary = buildString {
-            append("{\"runs\":${currentTest.runs},")
+            append("{\"runs\":${currentTest.runs},\"invalid_runs\":${currentTest.invalidRuns},")
             append("\"same_outcome\":${RunComparison.sameOutcome(currentTest.outcomes)},")
+            append("\"same_places_reached\":${RunComparison.samePlacesReached(currentTest.outcomes)},")
             append("\"distinct_end_states\":${currentTest.hashes.distinct().size},")
-            append("\"max_spread_cm\":${fmt(spread.maxOf { it.positionCm })},")
-            append("\"max_spread_deg\":${fmt(spread.maxOf { it.rotationDegrees })},")
+            append("\"max_spread_cm\":${fmt(spread.maxOfOrNull { it.positionCm } ?: 0f)},")
+            append("\"max_spread_deg\":${fmt(spread.maxOfOrNull { it.rotationDegrees } ?: 0f)},")
             append("\"spread\":[")
             append(spread.joinToString(",") { "{\"id\":\"${it.id}\",\"cm\":${fmt(it.positionCm)},\"deg\":${fmt(it.rotationDegrees)}}" })
             append("]}")
         }
         Log.i(TAG, "SUMMARY $summary")
-        if (currentTest.fixes == Fixes()) panel.before = outcome else panel.after = outcome
         test = null
         panel.testRun = 0
         panel.testRuns = 0
         panel.phase = Phase.IDLE
+    }
+
+    /**
+     * Keeps a result for the panel. Only the shake as stored is shown there, so a before and an
+     * after always come from the same shake. A new result for the unfixed room clears the old "after".
+     */
+    private fun showResult(active: Run, outcome: Outcome) {
+        if (active.gain != 1f) return
+        if (active.fixes == Fixes()) {
+            panel.before = outcome
+            panel.after = null
+        } else {
+            panel.after = outcome
+        }
     }
 
     private fun drift(reference: Map<String, Pose>, now: Map<String, Pose>): Pair<Float, Float> {
@@ -321,12 +363,18 @@ class ShakeController(
     private fun runJson(active: Run, outcome: Outcome, hash: String, index: Int, total: Int): String {
         val frames = active.frameMs.sorted()
         fun pick(q: Float) = if (frames.isEmpty()) 0f else frames[((frames.size - 1) * q).toInt()]
+        val median = when {
+            frames.isEmpty() -> 0f
+            frames.size % 2 == 1 -> frames[frames.size / 2]
+            else -> (frames[frames.size / 2 - 1] + frames[frames.size / 2]) / 2f
+        }
         return buildString {
-            append("{\"run\":$index,\"of\":$total,\"trigger\":\"${active.trigger}\",")
+            append("{\"run\":$index,\"of\":$total,\"trigger\":\"${active.trigger}\",\"valid\":${active.invalid == null},")
+            active.invalid?.let { append("\"invalid_reason\":\"$it\",") }
             append("\"strap\":${active.fixes.shelfStrapped},\"bed_moved\":${active.fixes.bedMoved},\"gain\":${fmt(active.gain)},")
             append("\"steps\":${sim.steps},\"frames\":${frames.size},\"counter_travel\":${fmt(sim.counterTravel())},")
             append("\"frames_without_step\":${active.framesWithoutStep},\"frames_with_many_steps\":${active.framesWithManySteps},")
-            append("\"frame_ms_median\":${fmt(pick(0.5f))},\"frame_ms_p95\":${fmt(pick(0.95f))},\"frame_ms_max\":${fmt(pick(1f))},")
+            append("\"frame_ms_median\":${fmt(median)},\"frame_ms_p95\":${fmt(pick(0.95f))},\"frame_ms_max\":${fmt(pick(1f))},")
             append("\"rest_drift_cm\":${fmt(active.restDriftCm)},\"rest_drift_deg\":${fmt(active.restDriftDegrees)},")
             append("\"end_drift_cm\":${fmt(active.endDriftCm)},\"end_drift_deg\":${fmt(active.endDriftDegrees)},")
             append("\"way_out_blocked\":${outcome.wayOutBlocked},")
@@ -408,15 +456,15 @@ class ShakeController(
         private const val HEAD_WAIT_FRAMES = 120
 
         /** Used until the headset reports a head pose, and when it never does. */
-        private val DEFAULT_TABLE = Vec3(0f, 1.3f, -1.05f)
+        private val DEFAULT_TABLE = Vec3(-0.17f, 1.3f, -1.05f)
         private val DEFAULT_EYE = Vec3(0f, 1.66f, 0f)
 
         /** The model's floor, from the viewer's head: in front and a little below eye level. */
-        private val TABLE_FROM_HEAD = Vec3(0f, -0.36f, -1.05f)
+        private val TABLE_FROM_HEAD = Vec3(-0.17f, -0.36f, -1.05f)
 
         /** Where the viewer's eyes go at life size, from the spot the figure kneels on. */
-        private val FIGURE_EYE = Vec3(0f, 0.55f, -0.25f)
-        private val PANEL_BY_TABLE = Vec3(0.5f, 0.2f, 0.1f)
-        private val PANEL_INSIDE = Vec3(-0.4f, -0.12f, -0.55f)
+        private val FIGURE_EYE = Vec3(0f, 0.55f, 0.05f)
+        private val PANEL_BY_TABLE = Vec3(0.4f, 0.2f, 0.1f)
+        private val PANEL_INSIDE = Vec3(-0.3f, -0.05f, -0.8f)
     }
 }

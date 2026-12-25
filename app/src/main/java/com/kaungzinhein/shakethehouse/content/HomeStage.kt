@@ -82,6 +82,7 @@ fun HomeStage() {
     val parts = remember { StageParts(context) }
 
     DisposableEffect(Unit) {
+        parts.head.start()
         ActiveStage.controller = parts.controller
         registerSystem<RoomSystem>()
         val receiver = if (context.isDebuggable()) DebugReceiver(parts.controller) else null
@@ -90,8 +91,10 @@ fun HomeStage() {
             receiver?.let { context.unregisterReceiver(it) }
             unregisterSystem<RoomSystem>()
             ActiveStage.controller = null
-            parts.sim.destroy()
             parts.head.stop()
+            parts.sim.destroy()
+            parts.simAnchor.destroy()
+            parts.view.destroy()
         }
     }
 
@@ -163,7 +166,7 @@ private class DebugReceiver(private val controller: ShakeController) : Broadcast
             bedMoved = intent.getBooleanExtra("bed", false),
         )
         when (val cmd = intent.getStringExtra("cmd")) {
-            "replay" -> controller.startTest(intent.getIntExtra("runs", 1), fixes, intent.getFloatExtra("gain", 1f))
+            "replay" -> controller.startTest(intent.getIntExtra("runs", 1).coerceIn(1, MAX_RUNS), fixes, gain(intent))
             "shake" -> controller.startShake("debug")
             "fixes" -> controller.setFixes(fixes)
             "stop" -> controller.stop()
@@ -173,15 +176,21 @@ private class DebugReceiver(private val controller: ShakeController) : Broadcast
             "grab" -> {
                 // Stands in for a hand: takes hold and moves the model by the given metres.
                 controller.onGrabStart()
-                controller.onGrabMove(Vec3(intent.getFloatExtra("metres", 0.06f), 0f, 0f))
+                val metres = intent.getFloatExtra("metres", 0.06f).takeIf { it.isFinite() }?.coerceIn(-1f, 1f) ?: 0f
+                controller.onGrabMove(Vec3(metres, 0f, 0f))
                 controller.onGrabEnd()
             }
             else -> Log.w(TAG, "Unknown debug command: $cmd")
         }
     }
 
+    /** Strength of the shake as a share of the stored one. Anything that is not a sensible number plays it as stored. */
+    private fun gain(intent: Intent): Float =
+        intent.getFloatExtra("gain", 1f).takeIf { it.isFinite() && it in 0.05f..3f } ?: 1f
+
     companion object {
         const val ACTION = "com.kaungzinhein.shakethehouse.DEBUG"
+        private const val MAX_RUNS = 50
     }
 }
 
