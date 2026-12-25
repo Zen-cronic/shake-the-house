@@ -10,7 +10,7 @@ This is a way to look at one room. It is not a safety tool and it does not predi
 
 - A box room at one tenth size with a shelf, a tall cupboard, a floor lamp, a bed and a desk, all made from simple blocks.
 - One stored shake, kept as a list of timed floor positions in `app/src/main/assets/recorded_shake.csv`. It is made from sine waves by `tools/make_recorded_shake.py`. It is not a record of a real earthquake.
-- Physics from the SDK's own collision and rigid body components. The same stored shake gives the same result every time (see "Repeat test").
+- Physics from the SDK's own collision and rigid body components. Ten replays of the same stored shake in the emulator ended the same way each time (see "Repeat test").
 - Two views of the same room: on the table, and at life size from under the desk.
 - Two fixes: strap the shelf, move the bed.
 - A plain result: how many heavy items came down where you sleep, shelter or leave, and whether the way out is blocked or clear, before and after the fixes.
@@ -22,10 +22,12 @@ You need the PICO CLI with the Spatial SDK and emulator installed, JDK 21 and th
 ```bash
 export PICO_HOME=$HOME/.pico
 export ANDROID_HOME=$HOME/Library/Android/sdk
-ADB=$PICO_HOME/6.3/emulator/system-images/platform-tools/adb
-
 # 1. Start the emulator (use the name of your own emulator device)
 pico-cli emulator start --avd <your-avd-name> --yes
+
+# The emulator's serial is in the first column of `adb devices`, for example emulator-5554.
+# Every command below names it, so it still works with other devices attached.
+ADB="$PICO_HOME/6.3/emulator/system-images/platform-tools/adb -s emulator-5554"
 
 # 2. Build
 ./gradlew assembleDebug
@@ -48,18 +50,21 @@ The room appears in front of you with a panel to its right.
 ./gradlew testDebugUnitTest
 ```
 
-34 unit tests cover the geometry, the stored shake format and the result rules. They need no emulator.
+38 unit tests cover the geometry, the stored shake format and the result rules. They need no emulator.
 
 ## Repeat test
 
 A debug build listens for a broadcast that replays the stored shake a number of times, each time in a newly built physics world, and writes every piece's final position and rotation to the log.
 
 ```bash
+$ADB logcat -c
 $ADB shell am broadcast -a com.kaungzinhein.shakethehouse.DEBUG --es cmd replay --ei runs 10
+# The broadcast returns at once. Ten runs take about two and a half minutes, so wait for the summary.
+until $ADB logcat -d -s ShakeTest | grep -q SUMMARY; do sleep 5; done
 $ADB logcat -d -s ShakeTest
 ```
 
-Each run prints one `RUN {...}` line. After the last run a `SUMMARY {...}` line gives the largest difference between any two runs, per piece, in centimetres and degrees, and whether every run had the same outcome.
+Each run prints one `RUN {...}` line. After the last run a `SUMMARY {...}` line gives the largest difference between any two runs, per piece, in centimetres and degrees, whether every run ended the same way, and how many runs were left out. A run is left out when the engine took more than one step in a frame or a piece could not be read back.
 
 Options: `--ez strap true` and `--ez bed true` apply the fixes, `--ef gain 0.75` plays the shake at another strength. Other commands (`--es cmd ...`): `shake`, `stop`, `reset`, `inside`, `table`.
 
@@ -70,7 +75,8 @@ Two system properties, read when the app starts, change the physics for robustne
 - Physics runs at life size in a hidden physics world. The model you see copies it at one tenth size. Small bodies never came to rest in the engine, life-size ones do.
 - The floor does not move. Each piece is pushed with its mass times the floor's acceleration, the other way, which is the same physics.
 - The physics clock takes at most one fixed step for each drawn frame, and the push is looked up by step number. A slow frame slows the scene. It does not change what happens.
-- Every run gets a new physics world.
+- Every run gets a new physics world, built at the same point of a frame whoever asked for it.
+- The push is worked out once at the stored shake's own sample rate, so a different physics step length gets the same shake.
 
 ## Layout of the code
 
