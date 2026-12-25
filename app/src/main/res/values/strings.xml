@@ -1,4 +1,30 @@
 <resources>
-    <string name="app_name">ShakeTheHouse</string>
-    <string name="hello">Hello, Spatial SDK！</string>
+    <string name="app_name">Shake the house</string>
+
+    <string name="status_ready">Strong shaking, hard to stay standing, for about seven seconds. You start it, and you can stop it at any time.</string>
+    <string name="status_settling">Starting</string>
+    <string name="status_shaking">Shaking</string>
+    <string name="status_resting">Waiting for the room to come to rest</string>
+    <string name="status_test">Replaying the stored shake, run %1$d of %2$d</string>
+
+    <string name="action_start">Start the shake</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_reset">Reset the room</string>
+    <string name="action_inside">Go inside</string>
+    <string name="action_table">Back to the table</string>
+
+    <string name="fix_strap_on">Strap the shelf</string>
+    <string name="fix_strap_off">Take the strap off</string>
+    <string name="fix_bed_on">Move the bed</string>
+    <string name="fix_bed_off">Put the bed back</string>
+
+    <string name="result_before">Before the fixes</string>
+    <string name="result_after">After the fixes</string>
+    <string name="result_count">Heavy items that came down where you sleep, shelter or leave: %1$d of %2$d</string>
+    <string name="result_sleep">Where you sleep: %1$s</string>
+    <string name="result_shelter">Where you shelter: %1$s</string>
+    <string name="result_way_out">In the way out: %1$s</string>
+    <string name="result_way_out_blocked">Way out: blocked</string>
+    <string name="result_way_out_clear">Way out: clear</string>
+    <string name="result_nothing">nothing</string>
 </resources>
