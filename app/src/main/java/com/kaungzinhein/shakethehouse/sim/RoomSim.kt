@@ -126,12 +126,14 @@ class RoomSim(private val anchor: Entity) {
     /** Reads the counter body. Call once per frame. Returns how many steps ran since the last call. */
     fun pollSteps(): Int {
         val z = counter?.components?.get(TransformComponent::class.java)?.position?.z ?: return 0
+        // A reading that is not a number counts as no step, and the caller's stall check ends the run.
+        if (!z.isFinite()) return 0
         val delta = Math.round((z - lastCounterZ) / (COUNTER_SPEED * stepSeconds))
         if (delta > 0) {
             lastCounterZ += delta * COUNTER_SPEED * stepSeconds
             steps += delta
         }
-        return delta
+        return delta // below zero means the counter went backwards, which the caller treats as a failed run
     }
 
     /**

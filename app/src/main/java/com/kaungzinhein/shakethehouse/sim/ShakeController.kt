@@ -125,7 +125,12 @@ class ShakeController(
     fun startTest(runs: Int, fixes: Fixes, gain: Float) {
         if (!started) return
         stop()
-        panel.fixes = fixes
+        // The panel only ever shows results of the shake as stored. A test at another strength
+        // leaves a room on show that those results do not describe, so they are cleared.
+        if (gain != 1f) {
+            panel.before = null
+            panel.after = null
+        }
         val next = Test(runs.coerceAtLeast(1), fixes, gain)
         test = next
         panel.testRuns = next.runs
@@ -264,6 +269,11 @@ class ShakeController(
         // The push for the step the engine runs next, looked up by step number.
         val next = if (done in settleSteps until shakeEnd) floorAcceleration[done - settleSteps] * active.gain else Vec3.ZERO
         sim.setFloorAcceleration(next)
+        if (stepped < 0) {
+            active.invalid = "the step counter went backwards"
+            finish(active, sim.poses())
+            return
+        }
         if (stepped == 0) {
             // The engine has stopped answering: end the run instead of waiting for ever.
             if (++active.framesSinceStep > STALLED_FRAMES) {
@@ -311,7 +321,7 @@ class ShakeController(
         sim.setFloorAcceleration(Vec3.ZERO)
         sim.destroy()
         val valid = active.invalid == null
-        if (valid) showResult(active, outcome)
+        if (valid) showResult(active, outcome) else clearResult(active)
         if (currentTest == null) {
             panel.phase = Phase.IDLE
             return
@@ -329,14 +339,16 @@ class ShakeController(
             panel.phase = Phase.SETTLING
             return
         }
-        val spread = RunComparison.spread(currentTest.outcomes)
+        // Agreement between runs means nothing with fewer than two runs that count.
+        val comparable = currentTest.outcomes.size >= 2
+        val spread = if (comparable) RunComparison.spread(currentTest.outcomes) else emptyList()
         val summary = buildString {
-            append("{\"runs\":${currentTest.runs},\"invalid_runs\":${currentTest.invalidRuns},")
-            append("\"same_outcome\":${RunComparison.sameOutcome(currentTest.outcomes)},")
-            append("\"same_places_reached\":${RunComparison.samePlacesReached(currentTest.outcomes)},")
+            append("{\"runs\":${currentTest.runs},\"valid_runs\":${currentTest.outcomes.size},\"invalid_runs\":${currentTest.invalidRuns},")
+            append("\"same_outcome\":${if (comparable) RunComparison.sameOutcome(currentTest.outcomes) else null},")
+            append("\"same_places_reached\":${if (comparable) RunComparison.samePlacesReached(currentTest.outcomes) else null},")
             append("\"distinct_end_states\":${currentTest.hashes.distinct().size},")
-            append("\"max_spread_cm\":${fmt(spread.maxOfOrNull { it.positionCm } ?: 0f)},")
-            append("\"max_spread_deg\":${fmt(spread.maxOfOrNull { it.rotationDegrees } ?: 0f)},")
+            append("\"max_spread_cm\":${spread.maxOfOrNull { it.positionCm }?.let { fmt(it) }},")
+            append("\"max_spread_deg\":${spread.maxOfOrNull { it.rotationDegrees }?.let { fmt(it) }},")
             append("\"spread\":[")
             append(spread.joinToString(",") { "{\"id\":\"${it.id}\",\"cm\":${fmt(it.positionCm)},\"deg\":${fmt(it.rotationDegrees)}}" })
             append("]}")
@@ -352,6 +364,12 @@ class ShakeController(
      * Keeps a result for the panel. Only the shake as stored is shown there, so a before and an
      * after always come from the same shake. A new result for the unfixed room clears the old "after".
      */
+    /** A run that did not count leaves no result on the panel for the room it was run in. */
+    private fun clearResult(active: Run) {
+        if (active.fixes == Fixes()) panel.before = null
+        panel.after = null
+    }
+
     private fun showResult(active: Run, outcome: Outcome) {
         if (active.gain != 1f) return
         if (active.fixes == Fixes()) {
@@ -385,7 +403,7 @@ class ShakeController(
             append("{\"run\":$index,\"of\":$total,\"trigger\":\"${active.trigger}\",\"valid\":${active.invalid == null},")
             active.invalid?.let { append("\"invalid_reason\":\"$it\",") }
             append("\"strap\":${active.fixes.shelfStrapped},\"bed_moved\":${active.fixes.bedMoved},\"gain\":${fmt(active.gain)},")
-            append("\"steps\":${sim.steps},\"frames\":${frames.size},\"counter_travel\":${fmt(sim.counterTravel())},")
+            append("\"steps\":${sim.steps},\"frames\":${active.frames},\"timed_frames\":${frames.size},\"counter_travel\":${fmt(sim.counterTravel())},")
             append("\"frames_without_step\":${active.framesWithoutStep},\"frames_with_many_steps\":${active.framesWithManySteps},")
             append("\"frame_ms_median\":${fmt(median)},\"frame_ms_p95\":${fmt(pick(0.95f))},\"frame_ms_max\":${fmt(pick(1f))},")
             append("\"rest_drift_cm\":${fmt(active.restDriftCm)},\"rest_drift_deg\":${fmt(active.restDriftDegrees)},")
@@ -474,7 +492,7 @@ class ShakeController(
         private val DEFAULT_EYE = Vec3(0f, 1.66f, 0f)
 
         /** The model's floor, from the viewer's head: in front and a little below eye level. */
-        private val TABLE_FROM_HEAD = Vec3(-0.17f, -0.36f, -1.05f)
+        private val TABLE_FROM_HEAD = Vec3(-0.17f, -0.27f, -1.05f)
 
         /** Where the viewer's eyes go at life size, from the spot the figure kneels on. */
         private val FIGURE_EYE = Vec3(0f, 0.55f, 0.05f)
