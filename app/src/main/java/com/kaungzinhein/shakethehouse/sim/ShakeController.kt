@@ -81,6 +81,7 @@ class ShakeController(
         val tracker = PlaceTracker(layout)
         val frameMs = ArrayList<Float>()
         var frames = 0
+        var framesSinceStep = 0
         var invalid: String? = null
         var framesWithoutStep = 0
         var framesWithManySteps = 0
@@ -263,9 +264,18 @@ class ShakeController(
         // The push for the step the engine runs next, looked up by step number.
         val next = if (done in settleSteps until shakeEnd) floorAcceleration[done - settleSteps] * active.gain else Vec3.ZERO
         sim.setFloorAcceleration(next)
-        if (stepped == 0) return
+        if (stepped == 0) {
+            // The engine has stopped answering: end the run instead of waiting for ever.
+            if (++active.framesSinceStep > STALLED_FRAMES) {
+                active.invalid = "the physics stopped stepping"
+                finish(active, sim.poses())
+            }
+            return
+        }
+        active.framesSinceStep = 0
 
         val poses = sim.poses()
+        if (sim.lostAPiece) active.invalid = active.invalid ?: "a piece could not be read back"
         active.tracker.observe(poses)
         for ((id, pose) in poses) {
             val tilt = Boxes.tiltDegrees(pose.rotation)
@@ -295,7 +305,10 @@ class ShakeController(
         val index = (currentTest?.let { it.outcomes.size + it.invalidRuns } ?: 0) + 1
         Log.i(TAG, "RUN " + runJson(active, outcome, hash, index, currentTest?.runs ?: 1))
         run = null
-        // What is on show is what was measured: the physics room is put away until the next run.
+        // What is on show is what was measured: the picture takes the final poses and the
+        // physics room is put away until the next run.
+        view.sync(poses)
+        sim.setFloorAcceleration(Vec3.ZERO)
         sim.destroy()
         val valid = active.invalid == null
         if (valid) showResult(active, outcome)
@@ -448,6 +461,7 @@ class ShakeController(
         const val TABLE_SCALE = 0.1f
         private const val SETTLE_SECONDS = 1f
         private const val REST_SECONDS = 6f
+        private const val STALLED_FRAMES = 600
         private const val DRIFT_SECONDS = 0.5f
         private const val MAX_FLOOR_ACCELERATION = 12f
         private const val ZOOM_SECONDS = 1.4f

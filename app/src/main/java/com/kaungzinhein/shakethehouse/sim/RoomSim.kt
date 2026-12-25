@@ -47,6 +47,10 @@ class RoomSim(private val anchor: Entity) {
     private var lastCounterZ = 0f
     private var appliedAcceleration: Vec3? = null
 
+    /** True once a piece could not be read back from the engine. A run that sees this does not count. */
+    var lostAPiece = false
+        private set
+
     /** Steps the physics engine has run since [build]. */
     var steps = 0
         private set
@@ -98,6 +102,7 @@ class RoomSim(private val anchor: Entity) {
         steps = 0
         lastCounterZ = 0f
         appliedAcceleration = null
+        lostAPiece = false
     }
 
     private fun rigidBody(item: Item) =
@@ -153,10 +158,16 @@ class RoomSim(private val anchor: Entity) {
     fun poses(): Map<String, Pose> = bodies.mapValues { (_, body) -> pose(body.entity, body.item) }
 
     private fun pose(entity: Entity, item: Item): Pose {
-        val t = entity.components[TransformComponent::class.java] ?: return item.startPose
-        val p = t.position
-        val q = t.quaternion
-        return Pose(Vec3(p.x, p.y, p.z), Rot(q.x, q.y, q.z, q.w))
+        val t = entity.components[TransformComponent::class.java]
+        val p = t?.position
+        val q = t?.quaternion
+        val readable = p != null && q != null &&
+            listOf(p.x, p.y, p.z, q.x, q.y, q.z, q.w).all { it.isFinite() }
+        if (!readable) {
+            lostAPiece = true
+            return item.startPose
+        }
+        return Pose(Vec3(p!!.x, p.y, p.z), Rot(q!!.x, q.y, q.z, q.w))
     }
 
     private fun place(entity: Entity, pose: Pose) {
