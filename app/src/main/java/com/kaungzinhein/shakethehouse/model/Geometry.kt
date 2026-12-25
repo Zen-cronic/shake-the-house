@@ -1,0 +1,99 @@
+package com.kaungzinhein.shakethehouse.model
+
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** Plain vector in metres. Kept free of SDK types so the rules that use it can be unit tested. */
+data class Vec3(val x: Float, val y: Float, val z: Float) {
+    operator fun plus(o: Vec3) = Vec3(x + o.x, y + o.y, z + o.z)
+    operator fun minus(o: Vec3) = Vec3(x - o.x, y - o.y, z - o.z)
+    operator fun times(k: Float) = Vec3(x * k, y * k, z * k)
+    fun dot(o: Vec3) = x * o.x + y * o.y + z * o.z
+    fun cross(o: Vec3) = Vec3(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x)
+    fun length() = sqrt(dot(this))
+
+    companion object {
+        val ZERO = Vec3(0f, 0f, 0f)
+        val UP = Vec3(0f, 1f, 0f)
+    }
+}
+
+/** Unit quaternion. */
+data class Rot(val x: Float, val y: Float, val z: Float, val w: Float) {
+    fun rotate(v: Vec3): Vec3 {
+        val u = Vec3(x, y, z)
+        val t = u.cross(v) * 2f
+        return v + t * w + u.cross(t)
+    }
+
+    fun inverse() = Rot(-x, -y, -z, w)
+
+    /**
+     * Smallest angle in degrees that turns this rotation into [other]. Worked out from the
+     * rotation between the two, which stays exact for the very small angles a resting piece has.
+     */
+    fun angleTo(other: Rot): Float {
+        val rx = w * other.x - x * other.w - y * other.z + z * other.y
+        val ry = w * other.y + x * other.z - y * other.w - z * other.x
+        val rz = w * other.z - x * other.y + y * other.x - z * other.w
+        val rw = w * other.w + x * other.x + y * other.y + z * other.z
+        val turn = sqrt((rx * rx + ry * ry + rz * rz).toDouble())
+        return Math.toDegrees(2.0 * atan2(turn, abs(rw).toDouble())).toFloat()
+    }
+
+    companion object {
+        val IDENTITY = Rot(0f, 0f, 0f, 1f)
+
+        fun aboutY(degrees: Float): Rot {
+            val half = Math.toRadians(degrees.toDouble()) / 2.0
+            return Rot(0f, sin(half).toFloat(), 0f, cos(half).toFloat())
+        }
+    }
+}
+
+data class Pose(val position: Vec3, val rotation: Rot)
+
+/** Axis-aligned box in room coordinates. */
+data class Zone(val min: Vec3, val max: Vec3) {
+    val centre get() = (min + max) * 0.5f
+    val halfSize get() = (max - min) * 0.5f
+}
+
+object Boxes {
+    /** Degrees between a box's own up axis and the room's up axis. */
+    fun tiltDegrees(rotation: Rot): Float {
+        val up = rotation.rotate(Vec3.UP)
+        val sideways = sqrt((up.x * up.x + up.z * up.z).toDouble())
+        return Math.toDegrees(atan2(sideways, up.y.toDouble())).toFloat()
+    }
+
+    /**
+     * Separating axis test between an oriented box (centre, half size, rotation) and a zone.
+     * A box that only touches the edge of a zone, within a few millimetres, does not count as inside it.
+     */
+    fun overlaps(centre: Vec3, halfSize: Vec3, rotation: Rot, zone: Zone): Boolean {
+        val a = arrayOf(Vec3(1f, 0f, 0f), Vec3(0f, 1f, 0f), Vec3(0f, 0f, 1f))
+        val b = arrayOf(rotation.rotate(a[0]), rotation.rotate(a[1]), rotation.rotate(a[2]))
+        val ha = zone.halfSize
+        val d = centre - zone.centre
+        val axes = ArrayList<Vec3>(15)
+        axes.addAll(a)
+        axes.addAll(b)
+        for (i in 0..2) for (j in 0..2) {
+            val c = a[i].cross(b[j])
+            val len = c.length()
+            if (len > 1e-5f) axes.add(c * (1f / len))
+        }
+        for (axis in axes) {
+            val ra = ha.x * abs(axis.dot(a[0])) + ha.y * abs(axis.dot(a[1])) + ha.z * abs(axis.dot(a[2]))
+            val rb = halfSize.x * abs(axis.dot(b[0])) + halfSize.y * abs(axis.dot(b[1])) + halfSize.z * abs(axis.dot(b[2]))
+            if (abs(d.dot(axis)) >= ra + rb - EDGE_SLACK) return false
+        }
+        return true
+    }
+
+    private const val EDGE_SLACK = 0.005f
+}
