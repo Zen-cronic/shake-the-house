@@ -1,0 +1,23 @@
+[
+  {"surface": "Floor", "face": "up", "colour": "floor", "x": 896, "y": 1792},
+  {"surface": "Desk top", "face": "up", "colour": "face", "x": 426, "y": 1758},
+  {"surface": "Rug weave", "face": "up", "colour": "face", "x": 748, "y": 1842},
+  {"surface": "Rug border", "face": "up", "colour": "edge", "x": 811, "y": 1778, "r": 1},
+  {"surface": "Blanket", "face": "up", "colour": "cloth", "x": 482, "y": 1658},
+  {"surface": "Pillow", "face": "up", "colour": "paper", "x": 717, "y": 1658},
+  {"surface": "Cupboard top", "face": "up", "colour": "board", "x": 198, "y": 1298, "r": 1},
+  {"surface": "Floor marking by the desk", "face": "up", "colour": "tape", "x": 651, "y": 1893, "r": 1},
+  {"surface": "Floor marking by the door", "face": "up", "colour": "tape", "x": 869, "y": 1618, "r": 1},
+  {"surface": "Back wall", "face": "front", "colour": "plaster", "x": 672, "y": 1232},
+  {"surface": "Window light", "face": "front", "colour": "paper", "x": 464, "y": 1372},
+  {"surface": "Door panel", "face": "front", "colour": "face", "x": 924, "y": 1404},
+  {"surface": "Door jamb", "face": "front", "colour": "seam", "x": 842, "y": 1384},
+  {"surface": "Desk leg", "face": "front", "colour": "board", "x": 571, "y": 1926},
+  {"surface": "Cupboard side rail", "face": "front", "colour": "edge", "x": 72, "y": 1438},
+  {"surface": "Lamp foot", "face": "front", "colour": "ink", "x": 84, "y": 2016},
+  {"surface": "Left wall", "face": "side", "colour": "plaster", "x": 168, "y": 1232},
+  {"surface": "Cupboard door", "face": "side", "colour": "face", "x": 152, "y": 1450},
+  {"surface": "Bed footboard", "face": "side", "colour": "edge", "x": 786, "y": 1704},
+  {"surface": "Figure's back", "face": "slanted", "colour": "cloth", "x": 469, "y": 1846, "r": 1},
+  {"surface": "Figure's head", "face": "slanted", "colour": "paper", "x": 412, "y": 1896, "r": 1}
+]

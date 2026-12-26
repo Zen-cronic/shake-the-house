@@ -1,0 +1,5 @@
+[
+  {"surface": "Underside of the floor", "face": "under", "colour": "edge", "x": 1008, "y": 762},
+  {"surface": "Underside of the desk top", "face": "under", "colour": "face", "x": 1064, "y": 381},
+  {"surface": "Underside of the lamp shade", "face": "under", "colour": "edge", "x": 605, "y": 100}
+]
