@@ -64,6 +64,7 @@ class ShakeController(
 
     /** The panel's own entity, moved to stay in reach in both views. */
     var panelEntity: Entity? = null
+    private var panelOwnScale: Vector3? = null
 
     private val floorAcceleration = recording.accelerationPerStep(RoomSim.stepSeconds, MAX_FLOOR_ACCELERATION)
     private val settleSteps = Math.round(SETTLE_SECONDS / RoomSim.stepSeconds)
@@ -606,7 +607,14 @@ class ShakeController(
         val panelOnTable = table + PANEL_BY_TABLE
         val panelInside = eye + PANEL_INSIDE
         val panelAt = panelOnTable + (panelInside - panelOnTable) * eased
-        panelEntity?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(panelAt.x, panelAt.y, panelAt.z))
+        panelEntity?.components?.get(TransformComponent::class.java)?.let { transform ->
+            // At life size the panel sits close and low, in front of the viewer's hands, so it is
+            // drawn smaller there. Its own scale is read once and kept as the size by the table.
+            val own = panelOwnScale ?: transform.scaleVector.let { Vector3(it.x, it.y, it.z) }.also { panelOwnScale = it }
+            val shrink = 1f + (PANEL_INSIDE_SCALE - 1f) * eased
+            transform.setPosition(Vector3(panelAt.x, panelAt.y, panelAt.z))
+            transform.setScaleVector(Vector3(own.x * shrink, own.y * shrink, own.z * shrink))
+        }
     }
 
     private fun lifeSizeYaw(): Float =
@@ -653,7 +661,7 @@ class ShakeController(
         private val PICTURE_FROM_HEAD = Vec3(0f, 0f, -0.26f)
 
         /** The model's floor, from the viewer's eyes: in front and a little below eye level. */
-        private val TABLE_FROM_EYE = Vec3(-0.17f, -0.27f, -0.79f)
+        private val TABLE_FROM_EYE = Vec3(-0.29f, -0.27f, -0.79f)
 
         /**
          * Where the viewer's eyes go at life size, from the spot the figure kneels on: under the
@@ -664,7 +672,11 @@ class ShakeController(
 
         /** The point of the room that is straight ahead at life size: the near side of the door. */
         val LIFE_SIZE_AIM = Vec3(Room.DOOR_MIN_X + 0.05f, 0.6f, -Room.HALF_DEPTH)
-        private val PANEL_BY_TABLE = Vec3(0.4f, 0.2f, 0.1f)
-        private val PANEL_INSIDE = Vec3(-0.38f, -0.1f, -0.95f)
+        /** The panel's middle by the table, from the model's floor, and at life size, from the viewer's eyes. */
+        private val PANEL_BY_TABLE = Vec3(0.5f, 0.2f, 0.1f)
+        private val PANEL_INSIDE = Vec3(-0.137f, -0.168f, -0.55f)
+
+        /** How much smaller the panel is drawn at life size, where it is closer. */
+        private const val PANEL_INSIDE_SCALE = 0.75f
     }
 }

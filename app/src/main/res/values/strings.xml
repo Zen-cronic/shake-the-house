@@ -25,14 +25,20 @@
 
     <string name="result_before">Before the fixes</string>
     <string name="result_after">After the fixes</string>
-    <string name="result_count">Heavy items that came down where you sleep, shelter or leave: %1$d of %2$d</string>
-    <string name="result_sleep">Where you sleep: %1$s</string>
-    <string name="result_shelter">Where you shelter: %1$s</string>
-    <string name="result_way_out">In the way out: %1$s</string>
-    <string name="result_way_out_blocked">Way out: blocked</string>
-    <string name="result_way_out_clear">Way out: clear</string>
+    <string name="row_sleep">Where you sleep</string>
+    <string name="row_shelter">Where you shelter</string>
+    <string name="row_way_out_items">In the way out</string>
+    <string name="row_count">Heavy items down in these places</string>
+    <string name="row_way_out">Way out</string>
+    <string name="result_count">%1$d of %2$d</string>
+    <string name="result_blocked">blocked</string>
+    <string name="result_clear">clear</string>
     <string name="result_nothing">nothing</string>
+    <string name="result_not_yet">not shaken yet</string>
     <string name="result_and">and</string>
+    <string name="result_line_blocked">Way out blocked. Heavy items down where you sleep, shelter or leave: %1$d of %2$d</string>
+    <string name="result_line_clear">Way out clear. Heavy items down where you sleep, shelter or leave: %1$d of %2$d</string>
     <string name="result_fell_elsewhere">The %1$s fell onto the open floor</string>
-    <string name="result_still_fell_elsewhere">The %1$s still fell onto the open floor</string>
+    <string name="result_fell_elsewhere_before">Before the fixes the %1$s fell onto the open floor</string>
+    <string name="result_fell_elsewhere_after">The %1$s still fell onto the open floor</string>
 </resources>
