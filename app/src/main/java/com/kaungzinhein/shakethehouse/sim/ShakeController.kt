@@ -79,8 +79,8 @@ class ShakeController(
     private var grabOffset = Vec3.ZERO
     private var grabbing = false
     private var grabHasStartedAShake = false
-    private var table = fixedTable ?: DEFAULT_TABLE
-    private var eye = fixedEye ?: DEFAULT_EYE
+    private var table = fixedTable ?: (DEFAULT_HEAD + PICTURE_FROM_HEAD + TABLE_FROM_EYE)
+    private var eye = fixedEye ?: (DEFAULT_HEAD + PICTURE_FROM_HEAD)
     private var tablePlaced = fixedTable != null
     private var framesWithoutHead = 0
 
@@ -234,7 +234,7 @@ class ShakeController(
         if (mode == panel.viewMode) return
         if (mode == ViewMode.INSIDE && zoom == 0f) {
             // The room is put around the viewer once, where their eyes are now. It does not follow the head.
-            eye = fixedEye ?: headPosition() ?: eye
+            eye = fixedEye ?: eyesNow() ?: eye
         }
         panel.viewMode = mode
         Log.i(TAG, "VIEW ${mode.name.lowercase()} eye=${fmt(eye.x)},${fmt(eye.y)},${fmt(eye.z)}")
@@ -242,17 +242,23 @@ class ShakeController(
 
     /** Puts the model in front of the viewer and a little below eye level, once the headset reports a head pose. */
     private fun placeTable() {
-        val head = headPosition()
-        if (head == null && ++framesWithoutHead < HEAD_WAIT_FRAMES) return
+        val eyes = eyesNow()
+        if (eyes == null && ++framesWithoutHead < HEAD_WAIT_FRAMES) return
         tablePlaced = true
-        if (head != null) {
-            table = head + TABLE_FROM_HEAD
-            eye = fixedEye ?: head
+        if (eyes != null) {
+            table = eyes + TABLE_FROM_EYE
+            eye = fixedEye ?: eyes
         }
         applyPlacement()
-        Log.i(TAG, "PLACED head=${head?.let { "${fmt(it.x)},${fmt(it.y)},${fmt(it.z)}" } ?: "none"} " +
+        Log.i(TAG, "PLACED eyes=${eyes?.let { "${fmt(it.x)},${fmt(it.y)},${fmt(it.z)}" } ?: "none"} " +
             "table=${fmt(table.x)},${fmt(table.y)},${fmt(table.z)}")
     }
+
+    /**
+     * Where the picture is drawn from, in stage metres: the head position the headset reports,
+     * moved by [PICTURE_FROM_HEAD]. Null when the headset does not say where the head is.
+     */
+    private fun eyesNow(): Vec3? = headPosition()?.let { it + PICTURE_FROM_HEAD }
 
     fun toggleView() {
         setViewMode(if (panel.viewMode == ViewMode.TABLE) ViewMode.INSIDE else ViewMode.TABLE)
@@ -636,11 +642,18 @@ class ShakeController(
         private const val QUIET_TRIES = 2
 
         /** Used until the headset reports a head pose, and when it never does. */
-        private val DEFAULT_TABLE = Vec3(-0.17f, 1.3f, -1.05f)
-        private val DEFAULT_EYE = Vec3(0f, 1.66f, 0f)
+        private val DEFAULT_HEAD = Vec3(0f, 1.65f, 0f)
 
-        /** The model's floor, from the viewer's head: in front and a little below eye level. */
-        private val TABLE_FROM_HEAD = Vec3(-0.17f, -0.27f, -1.05f)
+        /**
+         * From the head position the headset reports to the point the picture is drawn from.
+         * Measured in the emulator, where a marker placed in the stage at the reported head and a
+         * marker fixed to the camera differ by 26 cm straight ahead. It has not been measured on
+         * a headset: if the two agree there, this is zero.
+         */
+        private val PICTURE_FROM_HEAD = Vec3(0f, 0f, -0.26f)
+
+        /** The model's floor, from the viewer's eyes: in front and a little below eye level. */
+        private val TABLE_FROM_EYE = Vec3(-0.17f, -0.27f, -0.79f)
 
         /**
          * Where the viewer's eyes go at life size, from the spot the figure kneels on: under the
