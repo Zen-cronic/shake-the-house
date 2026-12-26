@@ -8,7 +8,7 @@ This is a way to look at one room. It is not a safety tool and it does not predi
 
 ## What is in this build
 
-- A box room at one tenth size with a shelf, a tall cupboard, a floor lamp, a bed and a desk, all made from simple blocks.
+- A box room at one tenth size with a shelf, a tall cupboard, a floor lamp, a bed and a desk. Everything is drawn from plain boxes listed in `art/room-art.json`, in the colours of `art/tokens.json` (see "How the room is drawn").
 - One stored shake, kept as a list of timed floor positions in `app/src/main/assets/recorded_shake.csv`. It is made from sine waves by `tools/make_recorded_shake.py`. It is not a record of a real earthquake.
 - Physics from the SDK's own collision and rigid body components. Ten replays of the same stored shake in the emulator ended the same way each time (see "Repeat test").
 - Two views of the same room: on the table, and at life size from under the desk, facing the door.
@@ -43,7 +43,8 @@ The room appears in front of you with a panel to its right.
 - **Start the shake** plays the stored shake. **Stop** ends it at once and stands the room up again.
 - **Skip to the result** shows the room as the stored shake leaves it, without playing the shake. It is the same end state a full run gives: kept from an earlier run of the same room, or worked out by a run that goes through every step and is not drawn.
 - Dragging a wall or the floor of the model also starts it, once your hand has moved about 5 cm. The hand only starts the shake. What plays is always the same stored shake.
-- **Go inside** (or a tap on the figure) puts you under the desk at life size, facing the door. The panel moves with you, so Stop stays in reach. **Back to the table** returns.
+- **Look from under the desk** (or a tap on the figure) puts you under the desk at life size, facing the door. The panel moves with you, so Stop stays in reach. **Return to the table** takes you back.
+- **Reset furniture** stands the room up again with the fixes you have chosen.
 - **Strap the shelf**, **Strap the cupboard** and **Move the bed** change the room. Shake again and the panel shows the result before and after.
 
 ## Tests
@@ -52,7 +53,19 @@ The room appears in front of you with a panel to its right.
 ./gradlew testDebugUnitTest
 ```
 
-75 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, and where the room is placed at life size. They need no emulator.
+95 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, where the room is placed at life size, and the art data: every drawn piece of furniture is a tested one, every part stays within 1 cm of its collision box, every colour used is in the palette, and the floor markings and straps follow their rules. They need no emulator.
+
+## How the room is drawn
+
+The look of the room is data. `art/room-art.json` lists every piece as a handful of plain boxes: each has a size, a place, a named colour, and sometimes a turn or a cut edge. `art/tokens.json` holds the palette. The build reads both files and writes them out as Kotlin (`generateRoomArt` in `app/build.gradle.kts`), so a box or a colour is written down in one place only. Change a file, build, and the room changes. A file the build cannot read stops the build.
+
+- The boxes of a piece of furniture hang on that piece and move with it. Their places are measured from the middle of the piece's collision box.
+- Walls, floor, window, door, rug and floor markings belong to the room. On the table they sway with it.
+- A strap is drawn only while its fix is on. Its wall plate stays on the wall, its end plate rides on the furniture, and the flat run between them is redrawn every frame as the furniture rocks.
+- The floor markings are thin green lines until a shake has come to rest. Then each becomes a wide band: green where nothing heavy came to rest, dark with pale stripes where something did. Moving the bed moves its marking with it.
+- All boxes of one colour in one piece are joined into a single mesh, so the room is about fifty meshes for some two hundred boxes.
+
+None of this is physics. Each piece still collides as the one box given in `model/RoomLayout.kt`, with the mass and friction it was tested with.
 
 ## Repeat test
 
@@ -96,9 +109,10 @@ System properties, read when the app starts, change the physics for trials. None
 
 | Path | What it holds |
 | --- | --- |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size |
+| `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size, and the rules that turn the art data into boxes and triangles (`RoomArt.kt`) |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/sim` | The physics room and the controller that runs a shake |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/view` | The drawn room. `Palette.kt` holds every colour |
+| `app/src/main/java/com/kaungzinhein/shakethehouse/view` | The drawn room. `Palette.kt` hands out every colour, read from the palette file |
+| `art` | What the room looks like: `room-art.json` (every box), `tokens.json` (the palette), a preview renderer, proposed panel wording and a mark |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/content` | The stage, the panel, hand input and the debug trigger. Panel sizes are at the top of `ControlPanel.kt` |
 | `tools/make_recorded_shake.py` | Writes the stored shake |
 
