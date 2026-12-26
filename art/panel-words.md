@@ -19,19 +19,19 @@ Keep the system theme, layout, item names, resource keys, format arguments and c
 |---|---|---|---|
 | `app_name` | Shake the house | Shake the house | The title already names the action and object. |
 | `status_ready` | Strong shaking for about seven seconds. Furniture may fall. Stop ends it. | This model replays the same strong shake for about seven seconds. Furniture may fall. Press Stop to end it. | I know what moves, for how long and how to stop it. The model repeats one motion. |
-| `status_settling` | Starting | The room is settling before the shake. | The shake has yet to start. |
-| `status_shaking` | Strong shaking, hard to stay standing | The room is shaking hard. Standing would be difficult. | The room moves. I have no instruction to stand up. |
-| `status_resting` | Waiting for the room to come to rest | The shaking has stopped. Furniture is settling. | I wait for the final positions. |
+| `status_settling` | The room is settling before the shake. | The room is settling before the shake. | The shake has yet to start. |
+| `status_shaking` | The room is shaking hard. Standing would be difficult. | The room is shaking hard. Standing would be difficult. | The room moves. I have no instruction to stand up. |
+| `status_resting` | The shaking has stopped. Furniture is settling. | The shaking has stopped. Furniture is settling. | I wait for the final positions. |
 | `status_settled` | The room has come to rest | The room is still. See where the furniture landed. | I can inspect the result now. |
-| `status_working` | Working out the result | Calculating where the furniture will end up in this model. | Skipping playback still takes time. |
-| `status_no_result` | The result could not be worked out. Start the shake to see it. | The model couldn’t calculate the result. Start the shake to see what happens. | I can play the shake. The app supplies no more specific cause. |
-| `status_test` | Replaying the stored shake, run %1$d of %2$d | Replaying the same shake, run %1$d of %2$d | I can follow the repeat test. |
+| `status_working` | Calculating where the furniture will end up in this model. | Calculating where the furniture will end up in this model. | Skipping playback still takes time. |
+| `status_no_result` | The model couldn’t calculate the result. Start the shake to see what happens. | The model couldn’t calculate the result. Start the shake to see what happens. | I can play the shake. The app supplies no more specific cause. |
+| `status_test` | Replaying the same shake, run %1$d of %2$d | Replaying the same shake, run %1$d of %2$d | I can follow the repeat test. |
 | `action_start` | Start the shake | Start the shake | I start the motion described above. |
 | `action_stop` | Stop | Stop | I can find the exact word from the warning even while the model moves. |
 | `action_skip` | Skip to the result | Skip to the result | I can see how it ends without watching the shake. |
-| `action_reset` | Reset the room | Reset furniture | This restores the starting arrangement with my chosen fixes. |
-| `action_inside` | Go inside | Look from under the desk | I know where the view will put me. |
-| `action_table` | Back to the table | Return to the table | I switch back to the small model. |
+| `action_reset` | Reset furniture | Reset furniture | This restores the starting arrangement with my chosen fixes. |
+| `action_inside` | Look from under the desk | Look from under the desk | I know where the view will put me. |
+| `action_table` | Return to the table | Return to the table | I switch back to the small model. |
 | `fix_strap_on` | Strap the shelf | Shelf strap off\nAttach to wall | I can attach the missing strap. |
 | `fix_strap_off` | Unstrap the shelf | Shelf strap on\nRemove strap | I can undo the shelf fix. |
 | `fix_cupboard_on` | Strap the cupboard | Cupboard strap off\nAttach to wall | The cupboard has its own wall strap. |
@@ -48,7 +48,7 @@ Keep the system theme, layout, item names, resource keys, format arguments and c
 | `result_count` | %1$d of %2$d | %1$d of %2$d | The denominator is all heavy items in the model. |
 | `result_blocked` | blocked | blocked | A heavy item ended up in the doorway area. |
 | `result_clear` | clear | clear | No heavy item ended up there. |
-| `result_nothing` | nothing | none | No heavy item entered and stayed in this area. |
+| `result_nothing` | none | none | No heavy item entered and stayed in this area. |
 | `result_not_yet` | not shaken yet | No run yet | The empty cells below have no result yet. |
 | `result_and` | and | and | Joins the last two item names in a sentence. |
 | `result_line_blocked` | Way out blocked. Heavy items down where you sleep, shelter or leave: %1$d of %2$d | Doorway blocked. %1$d of %2$d heavy items ended up at the bed, desk or door. | I hear the exit result first, then the combined count. |
