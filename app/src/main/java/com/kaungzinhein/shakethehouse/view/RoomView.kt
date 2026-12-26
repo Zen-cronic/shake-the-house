@@ -11,7 +11,7 @@ import com.kaungzinhein.shakethehouse.model.Room
 import com.kaungzinhein.shakethehouse.model.RoomArt
 import com.kaungzinhein.shakethehouse.model.RoomLayout
 import com.kaungzinhein.shakethehouse.model.Rot
-import com.kaungzinhein.shakethehouse.model.StrapSide
+import com.kaungzinhein.shakethehouse.model.StrapLayout
 import com.kaungzinhein.shakethehouse.model.Vec3
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
@@ -56,17 +56,7 @@ class RoomView {
     var figureYawDegrees = 0f
 
     /** A strap as drawn: what stays on the wall, what rides on the furniture, and the run between the two. */
-    private class Strap(
-        val group: ArtGroup,
-        val onWall: Entity,
-        val onFurniture: Entity,
-        val run: Entity,
-        /** The wall end of the run, in room metres. */
-        val wallEnd: Vec3,
-        /** The furniture end of the run, from the middle of the piece it holds. */
-        val furnitureEnd: Vec3,
-        val restLength: Float,
-    )
+    private class Strap(val group: ArtGroup, val layout: StrapLayout, val onWall: Entity, val onFurniture: Entity, val run: Entity)
 
     init {
         root.addChild(sway)
@@ -211,42 +201,24 @@ class RoomView {
 
     private fun buildStrap(art: ArtGroup, item: Item) {
         val holder = items[item.id] ?: return
-        val inRoom = Pose(art.origin, Rot.aboutY(art.yawDegrees))
-        val fromItem = item.startPose.rotation.inverse()
-        fun boxes(side: StrapSide) = RoomArt.boxes(art.copy(parts = art.parts.filter { RoomArt.strapSide(it) == side }))
-        val onWall = drawn("${art.id}-wall", RoomArt.placed(boxes(StrapSide.WALL), inRoom))
-        // What is fixed to the furniture is drawn in the furniture's own coordinates and rides on its holder.
-        val onFurniture = drawn(
-            "${art.id}-furniture",
-            RoomArt.placed(boxes(StrapSide.FURNITURE), inRoom).map {
-                it.copy(centre = fromItem.rotate(it.centre - item.centre), rotation = fromItem * it.rotation)
-            },
-        )
-        val band = boxes(StrapSide.RUN).firstOrNull() ?: return
-        val middle = inRoom.position + inRoom.rotation.rotate(band.centre)
-        val alongWall = inRoom.rotation.rotate(Vec3(band.size.x / 2f, 0f, 0f))
-        val ends = listOf(middle + alongWall, middle - alongWall).sortedBy { kotlin.math.abs(it.x) }
-        val run = drawn("${art.id}-run", listOf(band.copy(centre = Vec3.ZERO)))
+        // Worked out, and refused if the data is wrong, before anything is made to draw it.
+        val layout = RoomArt.strapLayout(art, item)
+        val onWall = drawn("${art.id}-wall", layout.wall)
+        val onFurniture = drawn("${art.id}-furniture", layout.furniture)
+        val run = drawn("${art.id}-run", listOf(layout.run))
         sway.addChild(onWall)
         holder.addChild(onFurniture)
         sway.addChild(run)
-        straps.add(Strap(art, onWall, onFurniture, run, ends[1], fromItem.rotate(ends[0] - item.centre), band.size.x))
+        straps.add(Strap(art, layout, onWall, onFurniture, run))
     }
 
     /** Draws the run of a strap from its place on the wall to where its other end now is on the furniture. */
     private fun stretch(strap: Strap, pose: Pose) {
-        val to = pose.position + pose.rotation.rotate(strap.furnitureEnd)
-        val along = to - strap.wallEnd
-        val length = along.length()
-        if (length < 1e-4f) return
-        val middle = (strap.wallEnd + to) * 0.5f
-        // The run was drawn lying along x. Pointing it from its far end to the wall keeps its top face up.
-        val towardsWall = if (strap.wallEnd.x > 0f) Vec3(1f, 0f, 0f) else Vec3(-1f, 0f, 0f)
-        val turn = Rot.between(towardsWall, along * -1f)
+        val run = RoomArt.strapRun(strap.layout, pose) ?: return
         strap.run.components[TransformComponent::class.java]?.apply {
-            setPosition(Vector3(middle.x, middle.y, middle.z))
-            quaternion = Quat(turn.x, turn.y, turn.z, turn.w)
-            setScaleVector(Vector3(length / strap.restLength, 1f, 1f))
+            setPosition(Vector3(run.middle.x, run.middle.y, run.middle.z))
+            quaternion = Quat(run.turn.x, run.turn.y, run.turn.z, run.turn.w)
+            setScaleVector(Vector3(run.stretch, 1f, 1f))
         }
     }
 

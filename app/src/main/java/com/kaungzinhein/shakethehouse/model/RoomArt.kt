@@ -81,6 +81,28 @@ enum class StrapSide {
 }
 
 /**
+ * A strap worked out for the piece it holds: what stays on the wall in room metres, what rides on
+ * the furniture measured from the middle of that piece, and the run that is redrawn between the two.
+ */
+class StrapLayout(
+    val wall: List<DrawnBox>,
+    val furniture: List<DrawnBox>,
+    /** The run as drawn at rest: lying along x, centred on its own middle. */
+    val run: DrawnBox,
+    /** The wall end of the run, in room metres. It never moves. */
+    val wallEnd: Vec3,
+    /** The other end of the run, from the middle of the piece it holds, in that piece's own directions. */
+    val furnitureEnd: Vec3,
+    val restLength: Float,
+) {
+    /** The way from the furniture to the wall along the run as it was drawn. */
+    val towardsWall: Vec3 get() = if (wallEnd.x > 0f) Vec3(1f, 0f, 0f) else Vec3(-1f, 0f, 0f)
+}
+
+/** Where the run of a strap is drawn for one pose of its furniture: its middle, its turn and its stretch along x. */
+class StrapRun(val middle: Vec3, val turn: Rot, val stretch: Float)
+
+/**
  * Reads the art data into boxes to draw. Every size, place and colour comes from the generated
  * [RoomArtData], which the build writes from the two JSON files under art. Nothing here touches
  * the physics: the tested collision boxes stay in [Room].
@@ -124,6 +146,48 @@ object RoomArt {
         part.name == "top band" -> StrapSide.RUN
         "wall" in part.name || part.name == "lower bolt" || part.name == "upper bolt" -> StrapSide.WALL
         else -> StrapSide.FURNITURE
+    }
+
+    /**
+     * Splits a strap for the piece of furniture it holds. A strap has exactly one run: anything else
+     * is a mistake in the art data and is refused before anything is drawn.
+     */
+    fun strapLayout(art: ArtGroup, item: Item): StrapLayout {
+        val inRoom = Pose(art.origin, Rot.aboutY(art.yawDegrees))
+        val fromItem = item.startPose.rotation.inverse()
+        fun side(side: StrapSide) = boxes(art.copy(parts = art.parts.filter { strapSide(it) == side }))
+        val band = side(StrapSide.RUN).singleOrNull() ?: error("Strap ${art.id} needs exactly one run")
+        val middle = inRoom.position + inRoom.rotation.rotate(band.centre)
+        val alongWall = inRoom.rotation.rotate(Vec3(band.size.x / 2f, 0f, 0f))
+        val ends = listOf(middle + alongWall, middle - alongWall).sortedBy { kotlin.math.abs(it.x) }
+        return StrapLayout(
+            wall = placed(side(StrapSide.WALL), inRoom),
+            // What is fixed to the furniture is kept in the furniture's own coordinates.
+            furniture = placed(side(StrapSide.FURNITURE), inRoom).map {
+                it.copy(centre = fromItem.rotate(it.centre - item.centre), rotation = fromItem * it.rotation)
+            },
+            run = band.copy(centre = Vec3.ZERO),
+            wallEnd = ends[1],
+            furnitureEnd = fromItem.rotate(ends[0] - item.centre),
+            restLength = band.size.x,
+        )
+    }
+
+    /**
+     * The run of a strap from its place on the wall to where its other end is with the furniture at
+     * [pose]. The run was drawn lying along x. Pointing it from its far end to the wall keeps its top
+     * face up. Null when the two ends meet.
+     */
+    fun strapRun(strap: StrapLayout, pose: Pose): StrapRun? {
+        val to = pose.position + pose.rotation.rotate(strap.furnitureEnd)
+        val along = to - strap.wallEnd
+        val length = along.length()
+        if (length < 1e-4f) return null
+        return StrapRun(
+            middle = (strap.wallEnd + to) * 0.5f,
+            turn = Rot.between(strap.towardsWall, along * -1f),
+            stretch = length / strap.restLength,
+        )
     }
 
     /** Boards have a small cut edge, no larger than a fifth of their thinnest side. A part may name its own. */
@@ -200,7 +264,9 @@ class ArtMesh(val positions: FloatArray, val normals: FloatArray) {
 
 /**
  * Turns boxes into triangles. A box with a bevel has every edge cut back in two flat steps and
- * every corner cut to a point on the rounded corner, the way the art previews draw it.
+ * every corner cut to a point on the rounded corner: the same cut shape the art previews draw.
+ * The shading differs. Every triangle here is flat, while the previews shade the small cut on a
+ * board's edge smoothly and keep only the larger cuts flat.
  */
 object ArtMeshes {
     fun of(boxes: List<DrawnBox>): ArtMesh {

@@ -95,8 +95,15 @@ class RoomArtTest {
     @Test
     fun paletteColoursAreSixDigitValuesAndAnUnknownNameIsRefused() {
         for ((name, value) in RoomArtData.colours) assertTrue(name, value in 0..0xFFFFFF)
-        val tape = Palette.colourOf("tape")
-        assertEquals(0x82 / 255f, tape.g, 1e-6f)
+        // Whichever palette is chosen, a colour comes out as the three channels of its value.
+        for ((name, value) in RoomArtData.colours) {
+            val colour = Palette.colourOf(name)
+            assertEquals(name, (value shr 16 and 0xFF) / 255f, colour.r, 1e-6f)
+            assertEquals(name, (value shr 8 and 0xFF) / 255f, colour.g, 1e-6f)
+            assertEquals(name, (value and 0xFF) / 255f, colour.b, 1e-6f)
+        }
+        // Three channels that differ, so that a swapped pair cannot pass.
+        assertTrue(RoomArtData.colours.values.any { (it shr 16 and 0xFF) != (it shr 8 and 0xFF) && (it shr 8 and 0xFF) != (it and 0xFF) })
         var refused = false
         try {
             Palette.colourOf("no such colour")
@@ -163,6 +170,98 @@ class RoomArtTest {
         }
     }
 
+    /** The two ends of a run as it is drawn for [pose]: the wall end first. */
+    private fun drawnEnds(strap: StrapLayout, pose: Pose): Pair<Vec3, Vec3> {
+        val run = RoomArt.strapRun(strap, pose)!!
+        val half = run.turn.rotate(strap.towardsWall) * (strap.restLength * run.stretch / 2f)
+        return (run.middle + half) to (run.middle - half)
+    }
+
+    private fun assertNear(message: String, expected: Vec3, actual: Vec3, within: Float = 1e-4f) =
+        assertTrue("$message: expected $expected, was $actual", (expected - actual).length() <= within)
+
+    @Test
+    fun atRestAStrapIsDrawnWhereTheArtDataPutsIt() {
+        for (art in RoomArt.straps) {
+            val item = layout.items.first { it.id == art.target }
+            val strap = RoomArt.strapLayout(art, item)
+            val inRoom = Pose(art.origin, Rot.aboutY(art.yawDegrees))
+            val band = RoomArt.placed(RoomArt.boxes(art.copy(parts = art.parts.filter { RoomArt.strapSide(it) == StrapSide.RUN })), inRoom).single()
+            val run = RoomArt.strapRun(strap, item.startPose)!!
+            assertEquals(art.id, 1f, run.stretch, 1e-4f)
+            assertNear("${art.id} run", band.centre, run.middle)
+            // It lies along the band of the art data, with its top face up.
+            val lies = run.turn.rotate(strap.towardsWall)
+            assertEquals(art.id, 1f, abs(lies.dot(band.rotation.rotate(Vec3(1f, 0f, 0f)))), 1e-4f)
+            assertNear("${art.id} top face", Vec3(0f, 1f, 0f), run.turn.rotate(Vec3(0f, 1f, 0f)))
+            // The wall end is the end at the side wall. The other end is on the furniture.
+            assertTrue(art.id, abs(abs(strap.wallEnd.x) - Room.HALF_WIDTH) <= 0.01f + 1e-6f)
+            assertTrue(art.id, outside(item.centre + item.startPose.rotation.rotate(strap.furnitureEnd), item.centre, item.size) <= 0.01f + 1e-6f)
+            // What rides on the furniture comes back to its place in the room when the furniture stands as it starts.
+            val expected = RoomArt.placed(RoomArt.boxes(art.copy(parts = art.parts.filter { RoomArt.strapSide(it) == StrapSide.FURNITURE })), inRoom)
+            val carried = RoomArt.placed(strap.furniture, item.startPose)
+            assertEquals(expected.size, carried.size)
+            for ((want, got) in expected.zip(carried)) {
+                assertNear("${art.id} ${want.name}", want.centre, got.centre)
+                assertEquals(want.name, 0f, got.rotation.angleTo(want.rotation), 1e-2f)
+            }
+        }
+    }
+
+    @Test
+    fun theRunOfAStrapFollowsTheFurnitureWhileItsWallEndStaysPut() {
+        for (art in RoomArt.straps) {
+            val item = layout.items.first { it.id == art.target }
+            val strap = RoomArt.strapLayout(art, item)
+            val start = item.startPose
+            val awayFromWall = if (strap.wallEnd.x > 0f) -1f else 1f
+            val poses = listOf(
+                // Slid 3 cm away from the wall and 2 cm along it.
+                Pose(start.position + Vec3(0.03f * awayFromWall, 0f, 0.02f), start.rotation),
+                // Tipped 6 degrees away from the wall and lifted a little.
+                Pose(start.position + Vec3(0.02f * awayFromWall, 0.01f, 0f), Rot.aboutZ(-6f * awayFromWall) * start.rotation),
+                // Turned 8 degrees on the floor.
+                Pose(start.position, Rot.aboutY(8f) * start.rotation),
+            )
+            for (pose in poses) {
+                val (atWall, atFurniture) = drawnEnds(strap, pose)
+                assertNear("${art.id} wall end", strap.wallEnd, atWall)
+                assertNear("${art.id} furniture end", pose.position + pose.rotation.rotate(strap.furnitureEnd), atFurniture)
+                // The run is stretched or shortened to fit, never left at its length at rest.
+                val length = (atWall - atFurniture).length()
+                assertEquals(art.id, length / strap.restLength, RoomArt.strapRun(strap, pose)!!.stretch, 1e-5f)
+            }
+            // A slide away from the wall makes the run longer.
+            assertTrue(art.id, RoomArt.strapRun(strap, poses[0])!!.stretch > 1f)
+        }
+    }
+
+    @Test
+    fun aStrapWithoutExactlyOneRunIsRefused() {
+        val art = RoomArt.straps.first()
+        val item = layout.items.first { it.id == art.target }
+        for (broken in listOf(
+            art.copy(parts = art.parts.filter { RoomArt.strapSide(it) != StrapSide.RUN }),
+            art.copy(parts = art.parts + art.parts.filter { RoomArt.strapSide(it) == StrapSide.RUN }),
+        )) {
+            var refused = false
+            try {
+                RoomArt.strapLayout(broken, item)
+            } catch (e: IllegalStateException) {
+                refused = true
+            }
+            assertTrue(refused)
+        }
+    }
+
+    @Test
+    fun everyCountedPlaceHasExactlyOneMarking() {
+        for (place in Place.values()) {
+            assertEquals(place.name, 1, RoomArt.markings.count { RoomArt.placeOf(it.zone) == place })
+        }
+        assertEquals(Place.values().size, RoomArt.markings.count { it.zone != null })
+    }
+
     @Test
     fun aMarkingIsPlainLinesUntilTheRoomHasSettled() {
         for (group in RoomArt.markings.filter { it.zone != null }) {
@@ -207,6 +306,8 @@ class RoomArtTest {
             val place = RoomArt.placeOf(group.zone)!!
             val boxes = RoomArt.markingBoxes(group, MarkingState(bedMoved = moved, settled = true, occupied = setOf(place)))
             val bands = boxes.filter { it.colour == "ink" }
+            assertEquals("${group.id} moved=$moved", 4, bands.size)
+            assertEquals("${group.id} moved=$moved", 10, boxes.count { it.colour == "paper" })
             for (stripe in boxes.filter { it.colour == "paper" }) {
                 assertTrue(stripe.centre.y - stripe.size.y / 2f >= bands.maxOf { it.centre.y + it.size.y / 2f } - 1e-6f)
                 for (corner in corners(stripe)) {
@@ -294,6 +395,14 @@ class RoomArtTest {
         assertEquals(unit.y, turned.y, 1e-5f)
         assertEquals(unit.z, turned.z, 1e-5f)
         assertEquals(0f, Rot.between(from, from).angleTo(Rot.IDENTITY), 1e-3f)
+    }
+
+    @Test
+    fun theTurnBetweenOppositeDirectionsIsAHalfTurn() {
+        for (from in listOf(Vec3(1f, 0f, 0f), Vec3(0f, 2f, 0f), Vec3(0.3f, -0.4f, 0.5f))) {
+            val turned = Rot.between(from, from * -1f).rotate(from)
+            assertNear("half turn of $from", from * -1f, turned, 1e-5f)
+        }
     }
 
     @Test

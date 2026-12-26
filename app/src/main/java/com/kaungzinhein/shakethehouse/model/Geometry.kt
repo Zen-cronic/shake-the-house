@@ -85,7 +85,13 @@ data class Rot(val x: Float, val y: Float, val z: Float, val w: Float) {
             val axis = a.cross(b)
             val w = 1f + a.dot(b)
             val length = sqrt(axis.dot(axis) + w * w)
-            if (length < 1e-6f) return IDENTITY
+            if (length < 1e-6f) {
+                // Opposite directions: half a turn about any axis square to both.
+                val other = if (kotlin.math.abs(a.x) < 0.9f) Vec3(1f, 0f, 0f) else Vec3(0f, 1f, 0f)
+                val square = a.cross(other)
+                val size = square.length()
+                return Rot(square.x / size, square.y / size, square.z / size, 0f)
+            }
             return Rot(axis.x / length, axis.y / length, axis.z / length, w / length)
         }
     }
