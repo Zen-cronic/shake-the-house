@@ -470,10 +470,11 @@ class ShakeController(
         sim.setFloorAcceleration(Vec3.ZERO)
         sim.destroy()
         if (valid) showResult(active, outcome) else clearResult(active)
-        if (valid) view.showResult(outcome)
         if (valid && active.gain == 1f) {
             settledRooms.keep(active.fixes, Settled(poses, outcome, hash))
             panel.settled = true
+            // The floor is marked for the same result the panel shows.
+            view.showResult(outcome)
         }
         if (currentTest == null) {
             panel.phase = Phase.IDLE
