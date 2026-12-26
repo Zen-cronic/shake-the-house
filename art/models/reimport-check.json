@@ -25,7 +25,7 @@
     "sizeDifferenceMm": 0.0,
     "farthestCornerFromSourceMm": 0.0,
     "colourAttribute": "Color",
-    "largestColourDifference": 0.0041,
+    "largestColourDifference": 0.0036,
     "grey": false,
     "ok": true
   },
@@ -98,6 +98,30 @@
     "largestColourDifference": 0.0015,
     "grey": false,
     "ok": true
+  },
+  "books-spilled": {
+    "file": "books-spilled.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 803.166,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0038,
+    "grey": false,
+    "ok": true
+  },
+  "contact-shadow": {
+    "file": "contact-shadow.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0,
+    "grey": false,
+    "ok": true,
+    "strengthRange": [
+      0.0,
+      0.341
+    ]
   },
   "still": "art/preview/blender/check-reimported.png"
 }

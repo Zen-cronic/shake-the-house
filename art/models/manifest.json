@@ -53,7 +53,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#5F6462",
@@ -123,7 +124,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#5A5F5C",
@@ -160,9 +162,9 @@
       "file": "lamp.glb",
       "id": "lamp",
       "kind": "body",
-      "bytes": 108784,
-      "triangles": 1782,
-      "vertices": 2694,
+      "bytes": 100360,
+      "triangles": 1674,
+      "vertices": 2478,
       "boundsSize": [
         0.3,
         1.6,
@@ -193,10 +195,11 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
-      "colourMeanOnScreen": "#575C5B",
+      "colourMeanOnScreen": "#5C6160",
       "colourValuesDiffer": true,
       "origin": "centre of the collision box",
       "collisionSize": [
@@ -230,9 +233,9 @@
       "file": "bed.glb",
       "id": "bed",
       "kind": "body",
-      "bytes": 262080,
-      "triangles": 6076,
-      "vertices": 6237,
+      "bytes": 261228,
+      "triangles": 6060,
+      "vertices": 6216,
       "boundsSize": [
         1.998,
         0.406,
@@ -263,7 +266,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#646967",
@@ -333,7 +337,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#696E6A",
@@ -370,18 +375,18 @@
       "file": "figure.glb",
       "id": "figure",
       "kind": "figure",
-      "bytes": 127120,
-      "triangles": 1704,
-      "vertices": 3216,
+      "bytes": 149952,
+      "triangles": 2042,
+      "vertices": 3794,
       "boundsSize": [
-        0.49,
-        0.4577,
-        0.468
+        0.5698,
+        0.5036,
+        0.4911
       ],
       "boundsCentre": [
         0.0,
-        0.2288,
-        -0.0591
+        0.2517,
+        -0.0475
       ],
       "attributes": [
         "COLOR_0",
@@ -403,10 +408,11 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
-      "colourMeanOnScreen": "#393F3E",
+      "colourMeanOnScreen": "#4D5453",
       "colourValuesDiffer": true,
       "origin": "the floor point under the figure (fittings.person.origin); the touch box centre is collisionCentre",
       "collisionSize": [
@@ -420,14 +426,14 @@
         -0.05
       ],
       "outsideCollisionBoxCm": [
-        -5.5,
+        -1.51,
         0.01,
-        -0.7
+        -0.19
       ],
       "sizeMinusCollisionSizeCm": [
-        -11.0,
-        -16.23,
-        -3.2
+        -3.02,
+        -11.64,
+        -0.89
       ],
       "within1Cm": true,
       "placeAt": [
@@ -473,7 +479,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#838683",
@@ -522,7 +529,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#7E817E",
@@ -571,7 +579,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#084F36",
@@ -620,7 +629,8 @@
           0,
           0
         ],
-        "textures": 0
+        "textures": 0,
+        "alphaMode": "OPAQUE"
       },
       "camerasAndLights": 0,
       "colourMeanOnScreen": "#094A34",
@@ -631,13 +641,480 @@
         1.9,
         -0.075
       ]
+    },
+    {
+      "file": "books-spilled.glb",
+      "id": "books-spilled",
+      "kind": "loose",
+      "bytes": 26392,
+      "triangles": 324,
+      "vertices": 648,
+      "boundsSize": [
+        0.052,
+        0.8552,
+        0.5432
+      ],
+      "boundsCentre": [
+        0.026,
+        -1.1984,
+        0.7247
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0,
+        "alphaMode": "OPAQUE"
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#575D5C",
+      "colourValuesDiffer": true,
+      "origin": "the middle of the shelf's top front edge, in the shelf's own axes: place at the shelf's pose moved by anchorInShelf. Draw only when the shelf lies on its front. No collision.",
+      "anchorInShelf": [
+        -0.16,
+        0.9,
+        0.0
+      ],
+      "placeAt": [
+        0.064,
+        0.0,
+        -1.109
+      ]
+    },
+    {
+      "file": "contact-shadow.glb",
+      "id": "contact-shadow",
+      "kind": "card",
+      "bytes": 7112,
+      "triangles": 200,
+      "vertices": 121,
+      "boundsSize": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "boundsCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metallicFactor": 0.0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0,
+        "alphaMode": "BLEND"
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#17201F",
+      "colourValuesDiffer": false,
+      "origin": "the middle of a one metre square lying flat (y up)",
+      "strengthRange": [
+        0.0,
+        0.34
+      ],
+      "use": "Optional. Lay one under each piece at rest, about 0.012 m above the floor, turned with the piece about y and scaled on x and z to the footprint times 1.25. Draw unlit with alpha blending and no depth write: COLOR_0 holds the colour and, in its fourth number, the strength."
     }
   ],
+  "changesFromRoomArt": {
+    "note": "Made in art/blender/build_room.py for the models only. room-art.json is unchanged, so boxes drawn from it do not have them.",
+    "parts": {
+      "bed": {
+        "blanket": {
+          "offset": [
+            -0.252,
+            0.152,
+            0
+          ],
+          "size": [
+            1.38,
+            0.092,
+            0.94
+          ]
+        },
+        "wide stripe": {
+          "offset": [
+            -0.83,
+            0.197,
+            0
+          ]
+        },
+        "thin stripe": {
+          "offset": [
+            -0.75,
+            0.197,
+            0
+          ]
+        },
+        "footboard": {
+          "offset": [
+            -0.972,
+            0.05575,
+            0
+          ],
+          "size": [
+            0.052,
+            0.2885,
+            0.944
+          ]
+        }
+      },
+      "lamp": {
+        "upper fold": {
+          "offset": [
+            0,
+            0.7595,
+            0
+          ],
+          "size": [
+            0.298,
+            0.081,
+            0.298
+          ]
+        },
+        "finial": null
+      }
+    },
+    "figure": [
+      {
+        "name": "left shin",
+        "offset": [
+          -0.1105,
+          0.0635,
+          -0.0685
+        ],
+        "size": [
+          0.109,
+          0.372142,
+          0.102
+        ],
+        "colour": "seam",
+        "rotateX": 85.687,
+        "rotateZ": 2.434,
+        "bevel": 0.038
+      },
+      {
+        "name": "left thigh",
+        "offset": [
+          -0.0995,
+          0.1415,
+          -0.029
+        ],
+        "size": [
+          0.129,
+          0.340556,
+          0.134
+        ],
+        "colour": "cloth",
+        "rotateX": -59.523,
+        "rotateZ": -7.602,
+        "bevel": 0.051
+      },
+      {
+        "name": "left foot",
+        "offset": [
+          -0.108,
+          0.08,
+          -0.238
+        ],
+        "size": [
+          0.103,
+          0.158,
+          0.093
+        ],
+        "colour": "ink",
+        "bevel": 0.033,
+        "rotateX": 12
+      },
+      {
+        "name": "right shin",
+        "offset": [
+          0.1105,
+          0.0635,
+          -0.0555
+        ],
+        "size": [
+          0.109,
+          0.398053,
+          0.102
+        ],
+        "colour": "seam",
+        "rotateX": 86.025,
+        "rotateZ": -2.244,
+        "bevel": 0.038
+      },
+      {
+        "name": "right thigh",
+        "offset": [
+          0.0995,
+          0.1415,
+          -0.016
+        ],
+        "size": [
+          0.129,
+          0.363085,
+          0.134
+        ],
+        "colour": "cloth",
+        "rotateX": -62.176,
+        "rotateZ": 7.003,
+        "bevel": 0.051
+      },
+      {
+        "name": "right foot",
+        "offset": [
+          0.108,
+          0.08,
+          -0.238
+        ],
+        "size": [
+          0.103,
+          0.158,
+          0.093
+        ],
+        "colour": "ink",
+        "bevel": 0.033,
+        "rotateX": 12
+      },
+      {
+        "name": "body",
+        "offset": [
+          0,
+          0.325,
+          -0.11
+        ],
+        "size": [
+          0.3,
+          0.3,
+          0.17
+        ],
+        "colour": "edge",
+        "rotateX": 40,
+        "bevel": 0.07
+      },
+      {
+        "name": "neck",
+        "offset": [
+          0.0,
+          0.4075,
+          0.02
+        ],
+        "size": [
+          0.07,
+          0.0918,
+          0.07
+        ],
+        "colour": "board",
+        "bevel": 0.025,
+        "rotateX": 119.358,
+        "rotateZ": -0.0
+      },
+      {
+        "name": "head",
+        "offset": [
+          0,
+          0.37,
+          0.1
+        ],
+        "size": [
+          0.19,
+          0.21,
+          0.2
+        ],
+        "colour": "face",
+        "shape": "ball"
+      },
+      {
+        "name": "left upper arm",
+        "offset": [
+          -0.2025,
+          0.375,
+          0.035
+        ],
+        "size": [
+          0.085,
+          0.2198,
+          0.085
+        ],
+        "colour": "cloth",
+        "bevel": 0.034,
+        "rotateX": 124.695,
+        "rotateZ": 33.587
+      },
+      {
+        "name": "left forearm",
+        "offset": [
+          -0.18,
+          0.3885,
+          0.085
+        ],
+        "size": [
+          0.07,
+          0.2226,
+          0.07
+        ],
+        "colour": "cloth",
+        "bevel": 0.028,
+        "rotateX": -14.381,
+        "rotateZ": -51.158
+      },
+      {
+        "name": "left hand",
+        "offset": [
+          -0.0555,
+          0.467,
+          0.07
+        ],
+        "size": [
+          0.034,
+          0.1368,
+          0.085
+        ],
+        "colour": "paper",
+        "bevel": 0.013,
+        "rotateX": 0.0,
+        "rotateZ": -67.999
+      },
+      {
+        "name": "right upper arm",
+        "offset": [
+          0.2025,
+          0.375,
+          0.035
+        ],
+        "size": [
+          0.085,
+          0.2198,
+          0.085
+        ],
+        "colour": "cloth",
+        "bevel": 0.034,
+        "rotateX": 124.695,
+        "rotateZ": -33.587
+      },
+      {
+        "name": "right forearm",
+        "offset": [
+          0.18,
+          0.3885,
+          0.085
+        ],
+        "size": [
+          0.07,
+          0.2226,
+          0.07
+        ],
+        "colour": "cloth",
+        "bevel": 0.028,
+        "rotateX": -14.381,
+        "rotateZ": 51.158
+      },
+      {
+        "name": "right hand",
+        "offset": [
+          0.0555,
+          0.467,
+          0.07
+        ],
+        "size": [
+          0.034,
+          0.1368,
+          0.085
+        ],
+        "colour": "paper",
+        "bevel": 0.013,
+        "rotateX": 0.0,
+        "rotateZ": 67.999
+      }
+    ]
+  },
+  "restGapsCm": {
+    "fromRoomArt": {
+      "cupboard on the bed": {
+        "collisionBoxes": -0.0,
+        "drawnUnderside": {
+          "mattress": 9.4,
+          "blanket": 1.2,
+          "wide stripe": 0.7,
+          "footboard": 7.1
+        },
+        "reachPastTheFootOfTheBed": 67.9
+      },
+      "shelf on the floor": {
+        "collisionBoxes": -0.0,
+        "drawn": -0.0
+      },
+      "lamp on the floor": {
+        "collisionBoxes": 0.0,
+        "drawn": 0.0
+      },
+      "lamp against the left wall": {
+        "collisionBoxes": 0.1,
+        "drawn": 3.9
+      }
+    },
+    "asModelled": {
+      "cupboard on the bed": {
+        "collisionBoxes": -0.0,
+        "drawnUnderside": {
+          "mattress": 9.4,
+          "blanket": 0.2,
+          "wide stripe": -0.0,
+          "footboard": -0.0
+        },
+        "reachPastTheFootOfTheBed": 67.9
+      },
+      "shelf on the floor": {
+        "collisionBoxes": -0.0,
+        "drawn": -0.0
+      },
+      "lamp on the floor": {
+        "collisionBoxes": 0.0,
+        "drawn": 0.0
+      },
+      "lamp against the left wall": {
+        "collisionBoxes": 0.1,
+        "drawn": 0.2
+      }
+    }
+  },
   "totals": {
-    "note": "The two shells are alternatives: one is drawn at a time.",
-    "trianglesDrawnAtOnce": 40886,
-    "trianglesAllFiles": 57772,
-    "bytesAllFiles": 2439980,
+    "note": "The two shells are alternatives: one is drawn at a time. The books and the shadow card are optional.",
+    "trianglesDrawnAtOnce": 41624,
+    "trianglesAllFiles": 58510,
+    "bytesAllFiles": 2487040,
     "worstOutsideCollisionBoxCm": 0.7,
     "everyBodyWithin1Cm": true
   }
