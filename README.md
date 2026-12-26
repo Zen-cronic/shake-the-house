@@ -53,7 +53,7 @@ The room appears in front of you with a panel to its right.
 ./gradlew testDebugUnitTest
 ```
 
-95 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, where the room is placed at life size, and the art data: every drawn piece of furniture is a tested one, every part stays within 1 cm of its collision box, every colour used is in the palette, and the floor markings and straps follow their rules. They need no emulator.
+100 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, where the room is placed at life size, and the art data: every drawn piece of furniture is a tested one, every part stays within 1 cm of its collision box, every colour used is in the palette, each counted place has one floor marking that takes the right state, and the run of a strap reaches from its fixed wall end to the furniture when the furniture slides, tips or turns. They need no emulator. What the headset draws from these numbers is checked by eye, not by a test.
 
 ## How the room is drawn
 
@@ -62,7 +62,7 @@ The look of the room is data. `art/room-art.json` lists every piece as a handful
 - The boxes of a piece of furniture hang on that piece and move with it. Their places are measured from the middle of the piece's collision box.
 - Walls, floor, window, door, rug and floor markings belong to the room. On the table they sway with it.
 - A strap is drawn only while its fix is on. Its wall plate stays on the wall, its end plate rides on the furniture, and the flat run between them is redrawn every frame as the furniture rocks.
-- The floor markings are thin green lines until a shake has come to rest. Then each becomes a wide band: green where nothing heavy came to rest, dark with pale stripes where something did. Moving the bed moves its marking with it.
+- The floor markings are thin green lines until a shake has come to rest. Then each takes the widths the art data gives for a settled room, a wide band on most sides: green where nothing heavy came to rest, dark with pale stripes where something did. Moving the bed moves its marking with it, where the art data gives two of its sides narrower widths, and adds a green outline under the bed that goes when something heavy lands there.
 - All boxes of one colour in one piece are joined into a single mesh, so the room is about fifty meshes for some two hundred boxes.
 
 None of this is physics. Each piece still collides as the one box given in `model/RoomLayout.kt`, with the mass and friction it was tested with.
