@@ -64,4 +64,61 @@ class RoomLayoutTest {
         assertTrue(Fixes(bedMoved = true).any)
         assertTrue(Fixes(cupboardStrapped = true).any)
     }
+
+    private val loadedWardrobe = Wardrobe(depth = 0.6f, height = 2.0f, width = 0.9f, massKg = 95f, massCentreShare = 0.65f)
+
+    @Test
+    fun theTestedRoomHasNoWardrobeAndEvenlyLoadedPieces() {
+        assertNull(Room.wardrobeOnTrial)
+        val items = Room.layout(Fixes()).items
+        assertEquals("Cupboard", items.first { it.id == Room.CUPBOARD }.label)
+        assertTrue(items.all { it.massCentreOffset == Vec3.ZERO })
+    }
+
+    @Test
+    fun aWardrobeOnTrialStandsWhereTheCupboardStandsAndIsCountedTheSameWay() {
+        val cupboard = item(Fixes(), Room.CUPBOARD)
+        val wardrobe = Room.wardrobeItem(loadedWardrobe, Fixes())
+        assertEquals(Room.CUPBOARD, wardrobe.id)
+        assertTrue(wardrobe.countsAsHeavy)
+        // Back against the same wall, standing on the floor, at the same place along the wall.
+        assertEquals(cupboard.centre.x - cupboard.halfSize.x, wardrobe.centre.x - wardrobe.halfSize.x, 1e-5f)
+        assertEquals(0f, wardrobe.centre.y - wardrobe.halfSize.y, 1e-5f)
+        assertEquals(cupboard.centre.z, wardrobe.centre.z, 1e-5f)
+        // It leaves a gap to the bed.
+        val bed = item(Fixes(), Room.BED)
+        assertTrue(wardrobe.centre.x + wardrobe.halfSize.x < bed.centre.x - bed.halfSize.x)
+    }
+
+    @Test
+    fun aLoadedWardrobeCarriesItsWeightAboveTheMiddle() {
+        val wardrobe = Room.wardrobeItem(loadedWardrobe, Fixes())
+        assertEquals(0.3f, wardrobe.massCentreOffset.y, 1e-5f) // 65% of 2 m is 1.3 m, 30 cm above the middle
+        assertEquals(0f, wardrobe.massCentreOffset.x, 0f)
+        val even = Room.wardrobeItem(loadedWardrobe.copy(massCentreShare = 0.5f), Fixes())
+        assertEquals(Vec3.ZERO, even.massCentreOffset)
+    }
+
+    @Test
+    fun theCupboardStrapFitsAWardrobeOnTrial() {
+        assertNull(Room.wardrobeItem(loadedWardrobe, Fixes()).strapStop)
+        val wardrobe = Room.wardrobeItem(loadedWardrobe, Fixes(cupboardStrapped = true))
+        val stop = wardrobe.strapStop!!
+        assertEquals(Room.STRAP_SLACK, stop.min.x - (wardrobe.centre.x + wardrobe.halfSize.x), 1e-4f)
+        assertTrue(stop.min.y > wardrobe.size.y * 0.8f && stop.min.y < wardrobe.size.y)
+        assertFalse(Boxes.overlaps(wardrobe.centre, wardrobe.halfSize, Rot.IDENTITY, stop))
+    }
+
+    @Test
+    fun theRoomUsesTheWardrobeOnlyWhileOneIsOnTrial() {
+        try {
+            Room.wardrobeOnTrial = loadedWardrobe
+            val items = Room.layout(Fixes()).items
+            assertEquals("Wardrobe", items.first { it.id == Room.CUPBOARD }.label)
+            assertEquals(5, items.size)
+        } finally {
+            Room.wardrobeOnTrial = null
+        }
+        assertEquals("Cupboard", Room.layout(Fixes()).items.first { it.id == Room.CUPBOARD }.label)
+    }
 }

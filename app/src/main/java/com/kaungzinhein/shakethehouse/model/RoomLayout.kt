@@ -26,6 +26,8 @@ data class Item(
     val anchored: Boolean = false,
     val countsAsHeavy: Boolean = true,
     val strapStop: Zone? = null,
+    /** Where the centre of mass is, from the middle of the box. Zero for an evenly loaded piece. */
+    val massCentreOffset: Vec3 = Vec3.ZERO,
 ) {
     val halfSize get() = size * 0.5f
     val startPose get() = Pose(centre, Rot.aboutY(yawDegrees))
@@ -49,6 +51,19 @@ data class RoomLayout(
 )
 
 /** Inside of the room in metres. The floor is y = 0, the open front is +z, the door is in the back wall. */
+/**
+ * A deeper, loaded wardrobe to try in the cupboard's place. It is not part of the tested room:
+ * a debug build can ask for it to see how such a piece behaves in the same stored shake.
+ */
+data class Wardrobe(
+    val depth: Float,
+    val height: Float,
+    val width: Float,
+    val massKg: Float,
+    /** Height of the centre of mass as a share of the wardrobe's height. Half is an evenly loaded box. */
+    val massCentreShare: Float,
+)
+
 object Room {
     const val WIDTH = 4.0f
     const val DEPTH = 3.2f
@@ -67,6 +82,32 @@ object Room {
     const val LAMP = "lamp"
     const val BED = "bed"
     const val DESK = "desk"
+
+    /** Set by a debug build before the first room is built. Null, as shipped, gives the tested room. */
+    var wardrobeOnTrial: Wardrobe? = null
+
+    /** The wardrobe on trial, standing where the cupboard stands, counted and strapped the same way. */
+    fun wardrobeItem(wardrobe: Wardrobe, fixes: Fixes): Item =
+        Item(
+            id = CUPBOARD,
+            label = "Wardrobe",
+            massKg = wardrobe.massKg,
+            size = Vec3(wardrobe.depth, wardrobe.height, wardrobe.width),
+            centre = Vec3(-HALF_WIDTH + wardrobe.depth / 2f, wardrobe.height / 2f, -0.075f),
+            strapStop = if (fixes.cupboardStrapped) {
+                Zone(
+                    Vec3(-HALF_WIDTH + wardrobe.depth + STRAP_SLACK, wardrobe.height - 0.25f, -0.075f - wardrobe.width / 2f - 0.3f),
+                    Vec3(-HALF_WIDTH + wardrobe.depth + STRAP_SLACK + 0.04f, wardrobe.height + 0.05f, -0.075f + wardrobe.width / 2f + 0.3f),
+                )
+            } else {
+                null
+            },
+            massCentreOffset = Vec3(0f, (wardrobe.massCentreShare - 0.5f) * wardrobe.height, 0f),
+            parts = listOf(
+                BoxPart(Vec3(wardrobe.depth, wardrobe.height, wardrobe.width), Vec3.ZERO, Surface.DARK_WOOD),
+                BoxPart(Vec3(0.02f, wardrobe.height - 0.2f, 0.02f), Vec3(wardrobe.depth / 2f, 0f, 0f), Surface.PALE_WOOD),
+            ),
+        )
 
     fun layout(fixes: Fixes): RoomLayout {
         val shelf = Item(
@@ -110,6 +151,7 @@ object Room {
                 BoxPart(Vec3(0.02f, 1.7f, 0.02f), Vec3(0.18f, 0f, 0f), Surface.PALE_WOOD),
             ),
         )
+        val tallPiece = wardrobeOnTrial?.let { wardrobeItem(it, fixes) } ?: cupboard
         val lamp = Item(
             id = LAMP,
             label = "Lamp",
@@ -151,7 +193,7 @@ object Room {
             ),
         )
         return RoomLayout(
-            items = listOf(shelf, cupboard, lamp, bed, desk),
+            items = listOf(shelf, tallPiece, lamp, bed, desk),
             sleepZone = footprintZone(bed, fromY = 0.3f, toY = 1.6f, margin = 0f),
             shelterZone = footprintZone(desk, fromY = 0f, toY = 1.4f, margin = 0.15f),
             wayOutZone = Zone(

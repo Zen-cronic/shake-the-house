@@ -14,8 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import com.kaungzinhein.shakethehouse.model.Fixes
+import com.kaungzinhein.shakethehouse.model.Room
 import com.kaungzinhein.shakethehouse.model.ShakeRecording
 import com.kaungzinhein.shakethehouse.model.Vec3
+import com.kaungzinhein.shakethehouse.model.Wardrobe
 import com.kaungzinhein.shakethehouse.sim.RoomSim
 import com.kaungzinhein.shakethehouse.sim.ShakeController
 import com.kaungzinhein.shakethehouse.sim.ViewMode
@@ -43,6 +45,8 @@ private class StageParts(context: Context) {
     init {
         if (context.isDebuggable()) {
             DebugOptions.stepsPerSecond()?.let { RoomSim.stepSeconds = 1f / it }
+            Room.wardrobeOnTrial = DebugOptions.wardrobe()
+            ShakeController.steadyPushOnTrial = DebugOptions.steadyPush()
             DebugOptions.friction()?.let {
                 RoomSim.staticFriction = it
                 RoomSim.dynamicFriction = it * 0.875f
@@ -209,6 +213,21 @@ private object DebugOptions {
 
     /** adb shell setprop debug.shakehouse.hz 90 */
     fun stepsPerSecond(): Float? = read("debug.shakehouse.hz").toFloatOrNull()?.takeIf { it in 30f..240f }
+
+    /**
+     * A deeper, loaded wardrobe in the cupboard's place: depth, height and width in metres, mass
+     * in kilograms, and the height of its centre of mass as a share of its height.
+     * adb shell setprop debug.shakehouse.wardrobe 0.6,1.8,0.9,95,0.62
+     */
+    fun wardrobe(): Wardrobe? {
+        val n = read("debug.shakehouse.wardrobe").split(",").mapNotNull { it.trim().toFloatOrNull() }
+        if (n.size != 5) return null
+        val sensible = n[0] in 0.2f..1f && n[1] in 1f..2.3f && n[2] in 0.4f..1.5f && n[3] in 10f..300f && n[4] in 0.3f..0.8f
+        return if (sensible) Wardrobe(n[0], n[1], n[2], n[3], n[4]) else null
+    }
+
+    /** A steady sideways floor acceleration in place of the stored shake: adb shell setprop debug.shakehouse.push -2.6 */
+    fun steadyPush(): Float? = read("debug.shakehouse.push").toFloatOrNull()?.takeIf { it in -10f..10f && it != 0f }
 
     /** adb shell setprop debug.shakehouse.friction 0.6 */
     fun friction(): Float? = read("debug.shakehouse.friction").toFloatOrNull()?.takeIf { it in 0.05f..2f }

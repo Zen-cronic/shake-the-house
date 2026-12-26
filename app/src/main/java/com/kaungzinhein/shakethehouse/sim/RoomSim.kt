@@ -107,7 +107,12 @@ class RoomSim(private val anchor: Entity) {
 
     private fun rigidBody(item: Item) =
         RigidBodyComponent().apply {
-            massProperties = MassProperties.generateByShapesAndMass(listOf(box(item.size)), item.massKg)
+            massProperties = MassProperties.generateByShapesAndMass(listOf(box(item.size)), item.massKg).apply {
+                // A loaded piece carries its weight off the middle of its box. The spread of the
+                // weight around that point is left as the even box's.
+                val offset = item.massCentreOffset
+                if (offset != Vec3.ZERO) centerOfMass = Vector3(offset.x, offset.y, offset.z)
+            }
             rigidBodyMode = RigidBodyMode.DYNAMIC
             isAffectedByGravity = true
             angularDamping = ANGULAR_DAMPING

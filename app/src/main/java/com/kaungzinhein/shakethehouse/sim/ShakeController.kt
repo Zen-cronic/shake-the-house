@@ -66,7 +66,10 @@ class ShakeController(
     var panelEntity: Entity? = null
     private var panelOwnScale: Vector3? = null
 
-    private val floorAcceleration = recording.accelerationPerStep(RoomSim.stepSeconds, MAX_FLOOR_ACCELERATION)
+    private val floorAcceleration = steadyPushOnTrial?.let { push ->
+        // A trial only: one steady sideways push for as long as the stored shake lasts.
+        List(recording.stepCount(RoomSim.stepSeconds)) { Vec3(push, 0f, 0f) }
+    } ?: recording.accelerationPerStep(RoomSim.stepSeconds, MAX_FLOOR_ACCELERATION)
     private val settleSteps = Math.round(SETTLE_SECONDS / RoomSim.stepSeconds)
     private val restSteps = Math.round(REST_SECONDS / RoomSim.stepSeconds)
     private val driftWindow = Math.round(DRIFT_SECONDS / RoomSim.stepSeconds)
@@ -634,6 +637,13 @@ class ShakeController(
 
     companion object {
         const val TAG = "ShakeTest"
+
+        /**
+         * Set by a debug build before the stage is made: a steady floor acceleration along the
+         * room's width, in metres a second squared, played in place of the stored shake. Used to
+         * check a piece against the simple tipping rule. Null, as shipped, plays the stored shake.
+         */
+        var steadyPushOnTrial: Float? = null
         const val TABLE_SCALE = 0.1f
         private const val SETTLE_SECONDS = 1f
         private const val REST_SECONDS = 6f
