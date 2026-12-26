@@ -377,6 +377,7 @@ class ShakeController(
         layout = Room.layout(fixes)
         view.showLayout(layout)
         view.sync(kept.poses)
+        view.showResult(kept.outcome)
         view.setSway(Vec3.ZERO)
         keepResult(fixes, kept.outcome)
         panel.working = false
@@ -469,6 +470,7 @@ class ShakeController(
         sim.setFloorAcceleration(Vec3.ZERO)
         sim.destroy()
         if (valid) showResult(active, outcome) else clearResult(active)
+        if (valid) view.showResult(outcome)
         if (valid && active.gain == 1f) {
             settledRooms.keep(active.fixes, Settled(poses, outcome, hash))
             panel.settled = true

@@ -1,17 +1,12 @@
 package com.kaungzinhein.shakethehouse.model
 
-/** What a drawn block is made of. The colours for these live in one place, the view's Palette. */
-enum class Surface {
-    FLOOR, WALL, WAY_OUT, PERSON, STRAP,
-    WOOD, DARK_WOOD, PALE_WOOD, BOOKS, METAL, LAMP_SHADE, BLANKET, PILLOW,
-}
-
-/** One drawn block of an item, placed relative to the item's middle. */
-data class BoxPart(val size: Vec3, val offset: Vec3, val surface: Surface)
+/** One plain block of a piece that has no drawn art of its own, placed relative to the piece's middle. [colour] names a palette colour. */
+data class BoxPart(val size: Vec3, val offset: Vec3, val colour: String)
 
 /**
- * A piece of furniture. It is drawn from [parts] and collides as one box of [size].
- * [centre] is where the middle of that box starts, in room coordinates.
+ * A piece of furniture. It collides as one box of [size], and [centre] is where the middle of
+ * that box starts, in room coordinates. What it looks like comes from the art data under the
+ * same [id]. Only a piece on trial, which has no art, carries its own [parts].
  * An [anchored] piece never moves. A strapped piece is still free to rock, but [strapStop] is a
  * fixed bar just in front of its top that catches it after a few degrees.
  */
@@ -21,13 +16,13 @@ data class Item(
     val massKg: Float,
     val size: Vec3,
     val centre: Vec3,
-    val parts: List<BoxPart>,
     val yawDegrees: Float = 0f,
     val anchored: Boolean = false,
     val countsAsHeavy: Boolean = true,
     val strapStop: Zone? = null,
     /** Where the centre of mass is, from the middle of the box. Zero for an evenly loaded piece. */
     val massCentreOffset: Vec3 = Vec3.ZERO,
+    val parts: List<BoxPart> = emptyList(),
 ) {
     val halfSize get() = size * 0.5f
     val startPose get() = Pose(centre, Rot.aboutY(yawDegrees))
@@ -48,6 +43,8 @@ data class RoomLayout(
     val shelterZone: Zone,
     val wayOutZone: Zone,
     val personFloorPosition: Vec3,
+    /** The fixes this room was laid out with. */
+    val fixes: Fixes = Fixes(),
 )
 
 /**
@@ -117,8 +114,8 @@ object Room {
             },
             massCentreOffset = Vec3(0f, (wardrobe.massCentreShare - 0.5f) * wardrobe.height, 0f),
             parts = listOf(
-                BoxPart(Vec3(wardrobe.depth, wardrobe.height, wardrobe.width), Vec3.ZERO, Surface.DARK_WOOD),
-                BoxPart(Vec3(0.02f, wardrobe.height - 0.2f, 0.02f), Vec3(wardrobe.depth / 2f, 0f, 0f), Surface.PALE_WOOD),
+                BoxPart(Vec3(wardrobe.depth, wardrobe.height, wardrobe.width), Vec3.ZERO, "board"),
+                BoxPart(Vec3(0.02f, wardrobe.height - 0.2f, 0.02f), Vec3(wardrobe.depth / 2f, 0f, 0f), "ink"),
             ),
         )
 
@@ -137,12 +134,6 @@ object Room {
             } else {
                 null
             },
-            parts = listOf(
-                BoxPart(Vec3(0.32f, 1.8f, 0.8f), Vec3.ZERO, Surface.WOOD),
-                BoxPart(Vec3(0.02f, 0.28f, 0.7f), Vec3(-0.16f, 0.6f, 0f), Surface.BOOKS),
-                BoxPart(Vec3(0.02f, 0.28f, 0.7f), Vec3(-0.16f, 0.15f, 0f), Surface.BOOKS),
-                BoxPart(Vec3(0.02f, 0.28f, 0.7f), Vec3(-0.16f, -0.3f, 0f), Surface.BOOKS),
-            ),
         )
         // A tall, narrow cupboard. A deep wardrobe (60 cm) only rocked in this shake and never went over.
         val cupboard = Item(
@@ -159,10 +150,6 @@ object Room {
             } else {
                 null
             },
-            parts = listOf(
-                BoxPart(Vec3(0.36f, 1.9f, 0.9f), Vec3.ZERO, Surface.DARK_WOOD),
-                BoxPart(Vec3(0.02f, 1.7f, 0.02f), Vec3(0.18f, 0f, 0f), Surface.PALE_WOOD),
-            ),
         )
         val tallPiece = wardrobeOnTrial?.let { wardrobeItem(it, fixes) } ?: cupboard
         val lamp = Item(
@@ -172,11 +159,6 @@ object Room {
             size = Vec3(0.3f, 1.6f, 0.3f),
             centre = Vec3(-0.95f, 0.8f, 1.35f),
             countsAsHeavy = false,
-            parts = listOf(
-                BoxPart(Vec3(0.3f, 0.04f, 0.3f), Vec3(0f, -0.78f, 0f), Surface.METAL),
-                BoxPart(Vec3(0.04f, 1.3f, 0.04f), Vec3(0f, -0.11f, 0f), Surface.METAL),
-                BoxPart(Vec3(0.3f, 0.26f, 0.3f), Vec3(0f, 0.67f, 0f), Surface.LAMP_SHADE),
-            ),
         )
         val bed = Item(
             id = BED,
@@ -185,11 +167,6 @@ object Room {
             size = Vec3(2.0f, 0.4f, 0.95f),
             centre = if (fixes.bedMoved) Vec3(1.5f, 0.2f, 0.55f) else Vec3(-0.2f, 0.2f, -0.075f),
             yawDegrees = if (fixes.bedMoved) 90f else 0f,
-            parts = listOf(
-                BoxPart(Vec3(2.0f, 0.24f, 0.95f), Vec3(0f, -0.08f, 0f), Surface.PALE_WOOD),
-                BoxPart(Vec3(1.95f, 0.16f, 0.9f), Vec3(0f, 0.12f, 0f), Surface.BLANKET),
-                BoxPart(Vec3(0.4f, 0.08f, 0.6f), Vec3(-0.72f, 0.24f, 0f), Surface.PILLOW),
-            ),
         )
         val desk = Item(
             id = DESK,
@@ -199,11 +176,6 @@ object Room {
             centre = Vec3(0f, 0.375f, HALF_DEPTH - 0.3f),
             anchored = true,
             countsAsHeavy = false,
-            parts = listOf(
-                BoxPart(Vec3(1.2f, 0.05f, 0.6f), Vec3(0f, 0.35f, 0f), Surface.PALE_WOOD),
-                BoxPart(Vec3(0.05f, 0.7f, 0.6f), Vec3(-0.575f, -0.025f, 0f), Surface.PALE_WOOD),
-                BoxPart(Vec3(0.05f, 0.7f, 0.6f), Vec3(0.575f, -0.025f, 0f), Surface.PALE_WOOD),
-            ),
         )
         return RoomLayout(
             items = listOf(shelf, tallPiece, lamp, bed, desk),
@@ -214,6 +186,7 @@ object Room {
                 Vec3(DOOR_MAX_X - 0.1f, DOOR_HEIGHT, -HALF_DEPTH + 1.0f),
             ),
             personFloorPosition = Vec3(0f, 0f, HALF_DEPTH - 0.3f),
+            fixes = fixes,
         )
     }
 
