@@ -470,11 +470,11 @@ class ShakeController(
         sim.setFloorAcceleration(Vec3.ZERO)
         sim.destroy()
         if (valid) showResult(active, outcome) else clearResult(active)
+        // The floor is marked for the room on show, whatever strength was played.
+        if (valid) view.showResult(outcome)
         if (valid && active.gain == 1f) {
             settledRooms.keep(active.fixes, Settled(poses, outcome, hash))
             panel.settled = true
-            // The floor is marked for the same result the panel shows.
-            view.showResult(outcome)
         }
         if (currentTest == null) {
             panel.phase = Phase.IDLE
@@ -517,6 +517,11 @@ class ShakeController(
         panel.testRun = 0
         panel.testRuns = 0
         panel.phase = Phase.IDLE
+        if (!valid) {
+            // As after a single run: a last run that could not be checked leaves no fallen room on show.
+            rebuild()
+            panel.noResult = true
+        }
     }
 
     /** The end of a run that was not drawn: its result is kept, and shown if a skip is waiting for it. */
