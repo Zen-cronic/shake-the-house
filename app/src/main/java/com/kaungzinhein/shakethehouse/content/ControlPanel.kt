@@ -37,7 +37,7 @@ private val TEXT_SIZE = 16.sp
 @Composable
 fun ControlPanel(controller: ShakeController) {
     val panel = controller.panel
-    val running = panel.phase != Phase.IDLE
+    val running = panel.phase != Phase.IDLE || panel.working
     val colours = PicoTheme.colorScheme
     Column(
         modifier = Modifier
@@ -52,26 +52,34 @@ fun ControlPanel(controller: ShakeController) {
             color = colours.labelSecondary,
             text = when {
                 panel.testRuns > 0 -> stringResource(R.string.status_test, panel.testRun, panel.testRuns)
+                panel.working -> stringResource(R.string.status_working)
                 panel.phase == Phase.SETTLING -> stringResource(R.string.status_settling)
                 panel.phase == Phase.SHAKING -> stringResource(R.string.status_shaking)
                 panel.phase == Phase.RESTING -> stringResource(R.string.status_resting)
+                panel.settled -> stringResource(R.string.status_settled)
                 else -> stringResource(R.string.status_ready)
             },
             fontSize = TEXT_SIZE,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Stop takes the place of Start for as long as anything is running, in both views.
             if (running) {
-                Button(onClick = { controller.stop() }) { Text(stringResource(R.string.action_stop), fontSize = TEXT_SIZE) }
+                Button(onClick = { controller.stopShake() }) { Text(stringResource(R.string.action_stop), fontSize = TEXT_SIZE) }
             } else {
                 Button(onClick = { controller.startShake("button") }) { Text(stringResource(R.string.action_start), fontSize = TEXT_SIZE) }
             }
-            Button(onClick = { controller.resetRoom() }) { Text(stringResource(R.string.action_reset), fontSize = TEXT_SIZE) }
+            Button(enabled = !panel.settled && !panel.working && panel.testRuns == 0, onClick = { controller.skipToResult() }) {
+                Text(stringResource(R.string.action_skip), fontSize = TEXT_SIZE)
+            }
         }
-        Button(onClick = { controller.toggleView() }) {
-            Text(
-                stringResource(if (panel.viewMode == ViewMode.INSIDE) R.string.action_table else R.string.action_inside),
-                fontSize = TEXT_SIZE,
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = { controller.resetRoom() }) { Text(stringResource(R.string.action_reset), fontSize = TEXT_SIZE) }
+            Button(onClick = { controller.toggleView() }) {
+                Text(
+                    stringResource(if (panel.viewMode == ViewMode.INSIDE) R.string.action_table else R.string.action_inside),
+                    fontSize = TEXT_SIZE,
+                )
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(enabled = !running, onClick = { controller.setFixes(panel.fixes.copy(shelfStrapped = !panel.fixes.shelfStrapped)) }) {

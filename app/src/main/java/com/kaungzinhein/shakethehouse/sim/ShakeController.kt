@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.kaungzinhein.shakethehouse.model.Boxes
+import com.kaungzinhein.shakethehouse.model.EndState
 import com.kaungzinhein.shakethehouse.model.Fixes
 import com.kaungzinhein.shakethehouse.model.LifeSizeView
 import com.kaungzinhein.shakethehouse.model.Outcome
@@ -13,6 +14,8 @@ import com.kaungzinhein.shakethehouse.model.Pose
 import com.kaungzinhein.shakethehouse.model.Room
 import com.kaungzinhein.shakethehouse.model.RoomLayout
 import com.kaungzinhein.shakethehouse.model.RunComparison
+import com.kaungzinhein.shakethehouse.model.Settled
+import com.kaungzinhein.shakethehouse.model.SettledRooms
 import com.kaungzinhein.shakethehouse.model.ShakeRecording
 import com.kaungzinhein.shakethehouse.model.Vec3
 import com.kaungzinhein.shakethehouse.view.RoomView
@@ -35,6 +38,12 @@ class PanelState {
     var after by mutableStateOf<Outcome?>(null)
     var testRun by mutableStateOf(0)
     var testRuns by mutableStateOf(0)
+
+    /** The picture shows the room at rest after the stored shake, for the fixes now chosen. */
+    var settled by mutableStateOf(false)
+
+    /** A skip was asked for and its result is still being worked out. */
+    var working by mutableStateOf(false)
 }
 
 /**
@@ -75,10 +84,22 @@ class ShakeController(
     private var tablePlaced = fixedTable != null
     private var framesWithoutHead = 0
 
-    /** A run that has been asked for and starts at the top of the next frame. */
-    private class Queued(val fixes: Fixes, val gain: Float, val trigger: String)
+    /** Rooms at rest after the stored shake, kept so "Skip to the result" can show one at once. */
+    private val settledRooms = SettledRooms(QUIET_TRIES)
+    private var skipPending = false
+    private var idleFrames = 0
 
-    private class Run(val layout: RoomLayout, val fixes: Fixes, val gain: Float, val trigger: String) {
+    /** A run that has been asked for and starts at the top of the next frame. */
+    private class Queued(val fixes: Fixes, val gain: Float, val trigger: String, var quiet: Boolean = false)
+
+    private class Run(
+        val layout: RoomLayout,
+        val fixes: Fixes,
+        val gain: Float,
+        val trigger: String,
+        /** A quiet run goes through the same steps but is not drawn: the picture stays as it is. */
+        var quiet: Boolean,
+    ) {
         val tracker = PlaceTracker(layout)
         val frameMs = ArrayList<Float>()
         var frames = 0
@@ -111,7 +132,8 @@ class ShakeController(
             "peak_floor_accel=${fmt(floorAcceleration.maxOf { it.length() })}")
     }
 
-    val isRunning: Boolean get() = run != null || queued != null
+    /** A shake the viewer can see is running or about to. A quiet run does not count. */
+    val isRunning: Boolean get() = run?.quiet == false || queued?.quiet == false
 
     /**
      * Shakes a fresh room once with the stored shake and keeps the result for the panel.
@@ -119,9 +141,40 @@ class ShakeController(
      * so a run started by hand and a run in a repeat test go through the same steps.
      */
     fun startShake(trigger: String) {
-        if (!started || isRunning) return
+        if (!started || isRunning || skipPending) return
+        run = null // a quiet run, if one was going, gives way
         queued = Queued(panel.fixes, 1f, trigger)
         panel.phase = Phase.SETTLING
+    }
+
+    /**
+     * Shows the room at rest after the stored shake without playing the shake. The result is the
+     * one a full run gives: it is either kept from an earlier run of the same room, or worked out
+     * now by a run that goes through every step and is not drawn.
+     */
+    fun skipToResult() {
+        if (!started || test != null || skipPending) return
+        val fixes = panel.fixes
+        val kept = settledRooms.of(fixes)
+        if (kept != null) {
+            showSettled(fixes, kept, "kept")
+            return
+        }
+        skipPending = true
+        panel.working = true
+        panel.phase = Phase.IDLE
+        view.setSway(Vec3.ZERO)
+        val active = run
+        val waiting = queued
+        when {
+            // A run of this room is already on its way: let it finish without drawing it.
+            active != null && active.fixes == fixes && active.gain == 1f -> active.quiet = true
+            waiting != null && waiting.fixes == fixes && waiting.gain == 1f -> waiting.quiet = true
+            else -> {
+                run = null
+                queued = Queued(fixes, 1f, "skip", quiet = true)
+            }
+        }
     }
 
     /** Replays the stored shake [runs] times, each on a fresh room, and logs every result. */
@@ -142,14 +195,25 @@ class ShakeController(
         panel.phase = Phase.SETTLING
     }
 
+    /** Ends whatever is running. The picture is left as it is. */
     fun stop() {
         run = null
         queued = null
         test = null
+        skipPending = false
+        panel.working = false
         panel.testRun = 0
         panel.testRuns = 0
         sim.setFloorAcceleration(Vec3.ZERO)
         panel.phase = Phase.IDLE
+    }
+
+    /** The Stop control: ends the shake at once and stands the room up again, so nothing is left mid-fall. */
+    fun stopShake() {
+        if (!started) return
+        val wasBusy = isRunning || skipPending || test != null
+        stop()
+        if (wasBusy) rebuild()
     }
 
     fun resetRoom() {
@@ -228,9 +292,15 @@ class ShakeController(
         if (!started) return
         queued?.let { next ->
             queued = null
-            panel.fixes = next.fixes
-            rebuild()
-            run = Run(layout, next.fixes, next.gain, next.trigger)
+            if (next.quiet) {
+                // Same room, same steps, but the picture is left alone.
+                layout = Room.layout(next.fixes)
+                sim.build(layout)
+            } else {
+                panel.fixes = next.fixes
+                rebuild()
+            }
+            run = Run(layout, next.fixes, next.gain, next.trigger, next.quiet)
         }
         val stepped = sim.pollSteps()
         val active = run
@@ -240,7 +310,9 @@ class ShakeController(
             sim.setFloorAcceleration(Vec3.ZERO)
         }
         if (!tablePlaced) placeTable()
-        view.sync(sim.poses())
+        // The picture follows the physics only during a run the viewer is meant to see.
+        if (run?.quiet == false) view.sync(sim.poses())
+        prepareResultWhenIdle()
         updateZoom(deltaSeconds)
         updateSway(deltaSeconds)
     }
@@ -249,6 +321,41 @@ class ShakeController(
         layout = Room.layout(panel.fixes)
         sim.build(layout)
         view.showLayout(layout)
+        panel.settled = false
+    }
+
+    /**
+     * While nothing else is going on, works out the result for the room on show with a quiet run,
+     * so that "Skip to the result" has it ready. Any shake the viewer starts takes its place.
+     */
+    private fun prepareResultWhenIdle() {
+        if (run != null || queued != null || test != null || !tablePlaced) {
+            idleFrames = 0
+            return
+        }
+        if (++idleFrames < QUIET_AFTER_IDLE_FRAMES) return
+        val fixes = panel.fixes
+        if (settledRooms.worthTrying(fixes)) queued = Queued(fixes, 1f, "quiet", quiet = true)
+    }
+
+    /** Puts the kept room at rest on show, with its result on the panel. */
+    private fun showSettled(fixes: Fixes, kept: Settled, source: String) {
+        run = null
+        queued = null
+        skipPending = false
+        sim.setFloorAcceleration(Vec3.ZERO)
+        sim.destroy()
+        layout = Room.layout(fixes)
+        view.showLayout(layout)
+        view.sync(kept.poses)
+        view.setSway(Vec3.ZERO)
+        keepResult(fixes, kept.outcome)
+        panel.working = false
+        panel.phase = Phase.IDLE
+        panel.settled = true
+        Log.i(TAG, "SKIP {\"source\":\"$source\",\"strap\":${fixes.shelfStrapped},\"bed_moved\":${fixes.bedMoved}," +
+            "\"cupboard_strap\":${fixes.cupboardStrapped},\"way_out_blocked\":${kept.outcome.wayOutBlocked}," +
+            "\"heavy_in_places\":${kept.outcome.heavyItemsInPlaces},\"state_hash\":\"${kept.hash}\"}")
     }
 
     private fun advance(active: Run, stepped: Int, deltaSeconds: Float) {
@@ -264,10 +371,12 @@ class ShakeController(
         val done = sim.steps
         val shakeEnd = settleSteps + floorAcceleration.size
         val end = shakeEnd + restSteps
-        panel.phase = when {
-            done < settleSteps -> Phase.SETTLING
-            done < shakeEnd -> Phase.SHAKING
-            else -> Phase.RESTING
+        if (!active.quiet) {
+            panel.phase = when {
+                done < settleSteps -> Phase.SETTLING
+                done < shakeEnd -> Phase.SHAKING
+                else -> Phase.RESTING
+            }
         }
         // The push for the step the engine runs next, looked up by step number.
         val next = if (done in settleSteps until shakeEnd) floorAcceleration[done - settleSteps] * active.gain else Vec3.ZERO
@@ -313,7 +422,12 @@ class ShakeController(
 
     private fun finish(active: Run, poses: Map<String, Pose>) {
         val outcome = active.tracker.outcome(poses)
-        val hash = stateHash(poses)
+        val hash = EndState.hash(poses)
+        val valid = active.invalid == null
+        if (active.quiet) {
+            finishQuiet(active, poses, outcome, hash)
+            return
+        }
         val currentTest = test
         val index = (currentTest?.let { it.outcomes.size + it.invalidRuns } ?: 0) + 1
         Log.i(TAG, "RUN " + runJson(active, outcome, hash, index, currentTest?.runs ?: 1))
@@ -323,8 +437,11 @@ class ShakeController(
         view.sync(poses)
         sim.setFloorAcceleration(Vec3.ZERO)
         sim.destroy()
-        val valid = active.invalid == null
         if (valid) showResult(active, outcome) else clearResult(active)
+        if (valid && active.gain == 1f) {
+            settledRooms.keep(active.fixes, Settled(poses, outcome, hash))
+            panel.settled = true
+        }
         if (currentTest == null) {
             panel.phase = Phase.IDLE
             return
@@ -363,19 +480,48 @@ class ShakeController(
         panel.phase = Phase.IDLE
     }
 
+    /** The end of a run that was not drawn: its result is kept, and shown if a skip is waiting for it. */
+    private fun finishQuiet(active: Run, poses: Map<String, Pose>, outcome: Outcome, hash: String) {
+        Log.i(TAG, "QUIET " + runJson(active, outcome, hash, 1, 1))
+        run = null
+        sim.setFloorAcceleration(Vec3.ZERO)
+        sim.destroy()
+        if (active.invalid == null) {
+            val kept = Settled(poses, outcome, hash)
+            settledRooms.keep(active.fixes, kept)
+            if (skipPending) showSettled(active.fixes, kept, "run")
+            return
+        }
+        val mayTryAgain = settledRooms.failed(active.fixes)
+        if (!skipPending) return
+        if (mayTryAgain) {
+            queued = Queued(active.fixes, 1f, "skip", quiet = true)
+        } else {
+            // No result could be worked out. The room is stood up again and nothing is claimed.
+            skipPending = false
+            panel.working = false
+            rebuild()
+            Log.w(TAG, "SKIP {\"source\":\"none\",\"reason\":\"${active.invalid}\"}")
+        }
+    }
+
+    /** A run that did not count leaves no result on the panel for the room it was run in. */
+    private fun clearResult(active: Run) {
+        if (!active.fixes.any) panel.before = null
+        panel.after = null
+    }
+
     /**
      * Keeps a result for the panel. Only the shake as stored is shown there, so a before and an
      * after always come from the same shake. A new result for the unfixed room clears the old "after".
      */
-    /** A run that did not count leaves no result on the panel for the room it was run in. */
-    private fun clearResult(active: Run) {
-        if (active.fixes == Fixes()) panel.before = null
-        panel.after = null
-    }
-
     private fun showResult(active: Run, outcome: Outcome) {
         if (active.gain != 1f) return
-        if (active.fixes == Fixes()) {
+        keepResult(active.fixes, outcome)
+    }
+
+    private fun keepResult(fixes: Fixes, outcome: Outcome) {
+        if (!fixes.any) {
             panel.before = outcome
             panel.after = null
         } else {
@@ -429,17 +575,6 @@ class ShakeController(
         }
     }
 
-    /** One short text for the exact end state, so two runs can be compared bit for bit. */
-    private fun stateHash(poses: Map<String, Pose>): String {
-        var h = 1125899906842597L
-        fun mix(f: Float) { h = 31L * h + f.toRawBits() }
-        for ((_, pose) in poses) {
-            mix(pose.position.x); mix(pose.position.y); mix(pose.position.z)
-            mix(pose.rotation.x); mix(pose.rotation.y); mix(pose.rotation.z); mix(pose.rotation.w)
-        }
-        return java.lang.Long.toHexString(h)
-    }
-
     private fun updateZoom(deltaSeconds: Float) {
         val target = if (panel.viewMode == ViewMode.INSIDE) 1f else 0f
         if (zoom == target) return
@@ -476,7 +611,7 @@ class ShakeController(
         if (!grabbing) grabOffset = grabOffset * (1f - (deltaSeconds * 12f).coerceAtMost(1f))
         val shakeSeconds = (sim.steps - settleSteps) * RoomSim.stepSeconds
         val active = run
-        val floor = if (active != null && shakeSeconds > 0f) recording.positionAt(shakeSeconds) * active.gain else Vec3.ZERO
+        val floor = if (active != null && !active.quiet && shakeSeconds > 0f) recording.positionAt(shakeSeconds) * active.gain else Vec3.ZERO
         val onTable = 1f - zoom
         view.setSway((floor + grabOffset * (1f / TABLE_SCALE)) * onTable)
     }
@@ -495,6 +630,10 @@ class ShakeController(
         private const val GRAB_START_PATH = 0.05f
         private const val GRAB_NUDGE_LIMIT = 0.02f
         private const val HEAD_WAIT_FRAMES = 120
+
+        /** Idle frames before a result is worked out quietly, and how often that is tried for one room. */
+        private const val QUIET_AFTER_IDLE_FRAMES = 30
+        private const val QUIET_TRIES = 2
 
         /** Used until the headset reports a head pose, and when it never does. */
         private val DEFAULT_TABLE = Vec3(-0.17f, 1.3f, -1.05f)
