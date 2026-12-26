@@ -1,0 +1,1073 @@
+{
+  "units": "metres",
+  "shape": "box",
+  "axis": "XYZ. Y up, Z toward open front",
+  "origin": "Body centre for items. Fittings use their own origin in room space unless parent is given.",
+  "contents": "Books and box stay attached to the shelf. Loose contents are not simulated.",
+  "bodies": {
+    "shelf": {
+      "parts": [
+        {"name":"far upright", "offset":[0, 0, -0.373], "size":[0.32, 1.8, 0.054], "colour":"seam"},
+        {"name":"near front post", "offset":[-0.132, 0, 0.373], "size":[0.056, 1.8, 0.054], "colour":"seam"},
+        {"name":"base", "offset":[0, -0.872, 0], "size":[0.32, 0.056, 0.692], "colour":"face"},
+        {"name":"low shelf", "offset":[0, -0.290667, 0], "size":[0.32, 0.056, 0.692], "colour":"face"},
+        {"name":"high shelf", "offset":[0, 0.290667, 0], "size":[0.32, 0.056, 0.692], "colour":"face"},
+        {"name":"cap", "offset":[0, 0.872, 0], "size":[0.32, 0.056, 0.692], "colour":"face"},
+        {"name":"file box", "offset":[-0.012, -0.071, -0.025], "size":[0.282, 0.383, 0.52], "colour":"board"},
+        {"name":"box lid", "offset":[-0.012, 0.15, -0.025], "size":[0.296, 0.059, 0.55], "colour":"ink"},
+        {"name":"atlas", "offset":[0.003, -0.782, -0.048], "size":[0.287, 0.124, 0.54], "colour":"ink"},
+        {"name":"slim book", "offset":[-0.009, -0.676, -0.079], "size":[0.278, 0.088, 0.461], "colour":"paper"},
+        {"name":"album", "offset":[0.005, -0.574, -0.042], "size":[0.3, 0.116, 0.52], "colour":"cloth"},
+        {"name":"pocket book", "offset":[-0.017, -0.478, -0.084], "size":[0.243, 0.076, 0.44], "colour":"paper"},
+        {"name":"top book", "offset":[-0.016, 0.544, -0.218], "size":[0.28, 0.451, 0.108], "colour":"paper"},
+        {
+          "name": "leaning book",
+          "offset": [-0.012, 0.533, -0.027],
+          "size": [0.277, 0.43, 0.099],
+          "colour": "cloth",
+          "rotateX": -22
+        }
+      ],
+      "boardEdges": true,
+      "tokens": [
+        "seam",
+        "face",
+        "board",
+        "ink",
+        "paper",
+        "cloth"
+      ]
+    },
+    "cupboard": {
+      "parts": [
+        {"name":"case", "offset":[-0.021, 0.018, 0], "size":[0.31, 1.79, 0.854], "colour":"seam"},
+        {"name":"cornice", "offset":[0, 0.922, 0], "size":[0.36, 0.056, 0.9], "colour":"board"},
+        {"name":"plinth", "offset":[-0.006, -0.911, 0], "size":[0.34, 0.078, 0.85], "colour":"edge"},
+        {"name":"far door", "offset":[0.146, 0.014, -0.226], "size":[0.034, 1.72, 0.404], "colour":"face"},
+        {"name":"far pull", "offset":[0.175, 0.003, -0.085], "size":[0.024, 0.433, 0.046], "colour":"ink"},
+        {"name":"far rear panel", "offset":[-0.175, 0.014, -0.222], "size":[0.01, 1.728, 0.425], "colour":"board"},
+        {"name":"far side rail", "offset":[-0.012, 0.014, -0.434], "size":[0.322, 1.762, 0.032], "colour":"edge"},
+        {"name":"near door", "offset":[0.146, 0.014, 0.226], "size":[0.034, 1.72, 0.404], "colour":"face"},
+        {"name":"near pull", "offset":[0.175, 0.003, 0.085], "size":[0.024, 0.433, 0.046], "colour":"ink"},
+        {"name":"near rear panel", "offset":[-0.175, 0.014, 0.222], "size":[0.01, 1.728, 0.425], "colour":"board"},
+        {"name":"near side rail", "offset":[-0.012, 0.014, 0.434], "size":[0.322, 1.762, 0.032], "colour":"edge"},
+        {"name":"back brace", "offset":[-0.182, 0.69, 0], "size":[0.006, 0.068, 0.88], "colour":"seam"},
+        {"name":"lower brace", "offset":[-0.182, -0.69, 0], "size":[0.006, 0.068, 0.88], "colour":"seam"}
+      ],
+      "boardEdges": true,
+      "tokens": [
+        "seam",
+        "board",
+        "edge",
+        "face",
+        "ink"
+      ]
+    },
+    "lamp": {
+      "parts": [
+        {"name":"weighted foot", "offset":[0, -0.773, 0], "size":[0.3, 0.054, 0.3], "colour":"ink"},
+        {"name":"foot step", "offset":[0, -0.724, 0], "size":[0.188, 0.044, 0.188], "colour":"edge"},
+        {"name":"stem", "offset":[0, -0.103, 0], "size":[0.042, 1.198, 0.042], "colour":"seam"},
+        {"name":"socket", "offset":[0, 0.472, 0], "size":[0.086, 0.102, 0.086], "colour":"ink"},
+        {"name":"bottom binding", "offset":[0, 0.517, 0], "size":[0.3, 0.024, 0.3], "colour":"edge"},
+        {"name":"linen shade", "offset":[0, 0.624, 0], "size":[0.298, 0.19, 0.298], "colour":"paper"},
+        {"name":"upper fold", "offset":[0, 0.743, 0], "size":[0.252, 0.048, 0.252], "colour":"plaster"},
+        {"name":"finial", "offset":[0, 0.786, 0], "size":[0.045, 0.028, 0.045], "colour":"ink"},
+        {"name":"pull chain", "offset":[0.102, 0.431, 0.09], "size":[0.013, 0.15, 0.013], "colour":"ink"},
+        {"name":"pull", "offset":[0.102, 0.349, 0.09], "size":[0.032, 0.04, 0.032], "colour":"edge"}
+      ],
+      "boardEdges": true,
+      "tokens": [
+        "ink",
+        "edge",
+        "seam",
+        "paper",
+        "plaster"
+      ]
+    },
+    "bed": {
+      "parts": [
+        {"name":"foot 1", "offset":[-0.892, -0.151, -0.389], "size":[0.12, 0.098, 0.1], "colour":"seam"},
+        {"name":"foot 2", "offset":[-0.892, -0.151, 0.389], "size":[0.12, 0.098, 0.1], "colour":"seam"},
+        {"name":"foot 3", "offset":[0.892, -0.151, -0.389], "size":[0.12, 0.098, 0.1], "colour":"seam"},
+        {"name":"foot 4", "offset":[0.892, -0.151, 0.389], "size":[0.12, 0.098, 0.1], "colour":"seam"},
+        {"name":"frame", "offset":[0, -0.056, 0], "size":[1.986, 0.092, 0.942], "colour":"board"},
+        {"name":"headboard", "offset":[0.967, 0.043, 0], "size":[0.066, 0.292, 0.95], "colour":"edge"},
+        {"name":"mattress", "offset":[-0.026, 0.048, 0], "size":[1.886, 0.116, 0.907], "colour":"plaster"},
+        {"name":"pillow", "offset":[0.705, 0.155, 0], "size":[0.378, 0.098, 0.675], "colour":"paper"},
+        {"name":"pillow hem", "offset":[0.83, 0.204, 0], "size":[0.026, 0.004, 0.676], "colour":"face"},
+        {"name":"blanket", "offset":[-0.252, 0.147, 0], "size":[1.38, 0.082, 0.94], "colour":"cloth"},
+        {"name":"turn back", "offset":[0.332, 0.183, 0], "size":[0.213, 0.045, 0.944], "colour":"face"},
+        {"name":"wide stripe", "offset":[-0.83, 0.19, 0], "size":[0.056, 0.006, 0.94], "colour":"paper"},
+        {"name":"thin stripe", "offset":[-0.75, 0.19, 0], "size":[0.022, 0.006, 0.94], "colour":"paper"},
+        {"name":"footboard", "offset":[-0.972, 0.02, 0], "size":[0.052, 0.217, 0.944], "colour":"edge"}
+      ],
+      "boardEdges": true,
+      "tokens": [
+        "seam",
+        "board",
+        "edge",
+        "plaster",
+        "paper",
+        "face",
+        "cloth"
+      ]
+    },
+    "desk": {
+      "parts": [
+        {"name":"top", "offset":[0, 0.34, 0], "size":[1.2, 0.07, 0.6], "colour":"face"},
+        {"name":"front lip", "offset":[0, 0.294, 0.285], "size":[1.2, 0.022, 0.028], "colour":"edge"},
+        {"name":"leg 1", "offset":[-0.534, -0.035, -0.237], "size":[0.084, 0.68, 0.084], "colour":"board"},
+        {"name":"leg 2", "offset":[-0.534, -0.035, 0.237], "size":[0.084, 0.68, 0.084], "colour":"board"},
+        {"name":"leg 3", "offset":[0.534, -0.035, -0.237], "size":[0.084, 0.68, 0.084], "colour":"board"},
+        {"name":"leg 4", "offset":[0.534, -0.035, 0.237], "size":[0.084, 0.68, 0.084], "colour":"board"},
+        {"name":"drawer housing", "offset":[-0.362, 0.207, 0.012], "size":[0.288, 0.196, 0.528], "colour":"edge"},
+        {"name":"drawer face", "offset":[-0.362, 0.207, 0.274], "size":[0.261, 0.158, 0.028], "colour":"plaster"},
+        {"name":"pull", "offset":[-0.362, 0.208, 0.297], "size":[0.137, 0.028, 0.018], "colour":"ink"},
+        {"name":"back rail", "offset":[0, 0.27, -0.264], "size":[1.02, 0.07, 0.044], "colour":"edge"}
+      ],
+      "boardEdges": true,
+      "tokens": [
+        "face",
+        "edge",
+        "board",
+        "plaster",
+        "ink"
+      ]
+    }
+  },
+  "fittings": {
+    "person": {
+      "origin": [0, 0, 1.3],
+      "show": "table",
+      "yawDegrees": -10.684912400002718,
+      "parts": [
+        {
+          "name": "left shin",
+          "offset": [-0.1105, 0.0635, -0.0685],
+          "size": [0.109, 0.372142, 0.102],
+          "colour": "ink",
+          "rotateX": 85.687,
+          "rotateZ": 2.434,
+          "bevel": 0.038
+        },
+        {
+          "name": "left thigh",
+          "offset": [-0.0995, 0.1415, -0.029],
+          "size": [0.129, 0.340556, 0.134],
+          "colour": "seam",
+          "rotateX": -59.523,
+          "rotateZ": -7.602,
+          "bevel": 0.051
+        },
+        {
+          "name": "left foot",
+          "offset": [-0.108, 0.08, -0.238],
+          "size": [0.103, 0.158, 0.093],
+          "colour": "edge",
+          "bevel": 0.033,
+          "rotateX": 12
+        },
+        {
+          "name": "right shin",
+          "offset": [0.1105, 0.0635, -0.0555],
+          "size": [0.109, 0.398053, 0.102],
+          "colour": "ink",
+          "rotateX": 86.025,
+          "rotateZ": -2.244,
+          "bevel": 0.038
+        },
+        {
+          "name": "right thigh",
+          "offset": [0.0995, 0.1415, -0.016],
+          "size": [0.129, 0.363085, 0.134],
+          "colour": "seam",
+          "rotateX": -62.176,
+          "rotateZ": 7.003,
+          "bevel": 0.051
+        },
+        {
+          "name": "right foot",
+          "offset": [0.108, 0.08, -0.238],
+          "size": [0.103, 0.158, 0.093],
+          "colour": "edge",
+          "bevel": 0.033,
+          "rotateX": 12
+        },
+        {
+          "name": "curled back",
+          "offset": [0, 0.2805, -0.0825],
+          "size": [0.291, 0.291201, 0.183],
+          "colour": "cloth",
+          "rotateX": 37.038,
+          "rotateZ": 0,
+          "bevel": 0.076
+        },
+        {
+          "name": "head",
+          "offset": [0, 0.32, 0.076],
+          "size": [0.185, 0.203, 0.175],
+          "colour": "paper",
+          "rotateX": 36,
+          "bevel": 0.077
+        },
+        {
+          "name": "left upper arm",
+          "offset": [-0.16, 0.34, 0.044],
+          "size": [0.092, 0.260365, 0.098],
+          "colour": "cloth",
+          "rotateX": 96.411,
+          "rotateZ": 27.186,
+          "bevel": 0.039
+        },
+        {
+          "name": "left forearm",
+          "offset": [-0.15, 0.3735, 0.1145],
+          "size": [0.077, 0.200567, 0.078],
+          "colour": "ink",
+          "rotateX": -23.039,
+          "rotateZ": -49.832,
+          "bevel": 0.031
+        },
+        {
+          "name": "left hand",
+          "offset": [-0.058, 0.4215, 0.0855],
+          "size": [0.079, 0.106538, 0.053],
+          "colour": "board",
+          "rotateX": -66.801,
+          "rotateZ": -72.395,
+          "bevel": 0.019
+        },
+        {
+          "name": "right upper arm",
+          "offset": [0.16, 0.34, 0.044],
+          "size": [0.092, 0.260365, 0.098],
+          "colour": "cloth",
+          "rotateX": 96.411,
+          "rotateZ": -27.186,
+          "bevel": 0.039
+        },
+        {
+          "name": "right forearm",
+          "offset": [0.15, 0.3735, 0.1145],
+          "size": [0.077, 0.200567, 0.078],
+          "colour": "ink",
+          "rotateX": -23.039,
+          "rotateZ": 49.832,
+          "bevel": 0.031
+        },
+        {
+          "name": "right hand",
+          "offset": [0.058, 0.4215, 0.0855],
+          "size": [0.079, 0.106538, 0.053],
+          "colour": "board",
+          "rotateX": -66.801,
+          "rotateZ": 72.395,
+          "bevel": 0.019
+        }
+      ],
+      "alternativeColours": {
+        "head": "face",
+        "left hand": "paper",
+        "right hand": "paper"
+      },
+      "tokens": [
+        "ink",
+        "seam",
+        "edge",
+        "cloth",
+        "paper",
+        "board",
+        "face"
+      ]
+    },
+    "floor": {
+      "origin": [0, 0, 0],
+      "parts": [
+        {"name":"base", "offset":[0, -0.051, -0.04], "size":[4.16, 0.058, 3.28], "colour":"edge"},
+        {"name":"floor", "offset":[0, -0.011, -0.04], "size":[4.16, 0.022, 3.28], "colour":"floor"},
+        {"name":"front edge", "offset":[0, -0.04, 1.597], "size":[4.16, 0.078, 0.012], "colour":"seam"},
+        {"name":"board joint 1", "offset":[0, 0.0002, -1.28], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 2", "offset":[0, 0.0002, -0.96], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 3", "offset":[0, 0.0002, -0.64], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 4", "offset":[0, 0.0002, -0.32], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 5", "offset":[0, 0.0002, 0], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 6", "offset":[0, 0.0002, 0.32], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 7", "offset":[0, 0.0002, 0.64], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 8", "offset":[0, 0.0002, 0.96], "size":[4, 0.0004, 0.006], "colour":"face"},
+        {"name":"board joint 9", "offset":[0, 0.0002, 1.28], "size":[4, 0.0004, 0.006], "colour":"face"}
+      ],
+      "tokens": [
+        "edge",
+        "floor",
+        "seam",
+        "face"
+      ]
+    },
+    "back": {
+      "origin": [0, 0, 0],
+      "parts": [
+        {"name":"left wall", "offset":[-0.6, 1, -1.64], "size":[2.8, 2, 0.08], "colour":"plaster"},
+        {"name":"right wall", "offset":[1.85, 1, -1.64], "size":[0.3, 2, 0.08], "colour":"plaster"},
+        {"name":"lintel", "offset":[0, 2.195, -1.64], "size":[4, 0.39, 0.08], "colour":"plaster"},
+        {"name":"top edge", "offset":[0, 2.395, -1.64], "size":[4, 0.01, 0.08], "colour":"edge"},
+        {"name":"left skirting", "offset":[-0.6, 0.06, -1.596], "size":[2.8, 0.12, 0.008], "colour":"edge"},
+        {"name":"right skirting", "offset":[1.85, 0.06, -1.596], "size":[0.3, 0.12, 0.008], "colour":"edge"}
+      ],
+      "tokens": [
+        "plaster",
+        "edge"
+      ]
+    },
+    "left": {
+      "origin": [-2.04, 0, 0],
+      "parts": [
+        {"name":"full wall", "offset":[0, 1.194, -0.595], "size":[0.08, 2.388, 2.17], "colour":"plaster"},
+        {"name":"low wall", "offset":[0, 0.081, 1.045], "size":[0.08, 0.162, 1.11], "colour":"plaster"},
+        {"name":"cut top", "offset":[0, 2.394, -0.595], "size":[0.08, 0.012, 2.17], "colour":"edge"},
+        {"name":"cut face", "offset":[0, 1.275, 0.492], "size":[0.08, 2.226, 0.004], "colour":"edge"},
+        {"name":"cut sill", "offset":[0, 0.173, 1.045], "size":[0.08, 0.022, 1.11], "colour":"edge"},
+        {"name":"skirting", "offset":[0.044, 0.046, 0], "size":[0.008, 0.092, 3.2], "colour":"edge"}
+      ],
+      "tokens": [
+        "plaster",
+        "edge"
+      ]
+    },
+    "right": {
+      "origin": [2.04, 0, 0],
+      "parts": [
+        {"name":"full wall", "offset":[0, 1.194, -1.1885], "size":[0.08, 2.388, 0.983], "colour":"plaster"},
+        {"name":"low wall", "offset":[0, 0.081, 0.4515], "size":[0.08, 0.162, 2.297], "colour":"plaster"},
+        {"name":"cut top", "offset":[0, 2.394, -1.1885], "size":[0.08, 0.012, 0.983], "colour":"edge"},
+        {"name":"cut face", "offset":[0, 1.275, -0.695], "size":[0.08, 2.226, 0.004], "colour":"edge"},
+        {"name":"cut sill", "offset":[0, 0.173, 0.4515], "size":[0.08, 0.022, 2.297], "colour":"edge"},
+        {"name":"skirting", "offset":[-0.044, 0.046, 0], "size":[0.008, 0.092, 3.2], "colour":"edge"}
+      ],
+      "tokens": [
+        "plaster",
+        "edge"
+      ]
+    },
+    "window": {
+      "origin": [-0.67, 1.415, -1.6],
+      "parts": [
+        {"name":"recess", "offset":[0, -0.005, 0], "size":[1.43, 1.187, 0.004], "colour":"edge"},
+        {"name":"light", "offset":[0, -0.04, 0.003], "size":[1.306, 1.006, 0.002], "colour":"paper"},
+        {"name":"mullion", "offset":[0, -0.055, 0.0065], "size":[0.046, 0.99, 0.002], "colour":"board"},
+        {"name":"crossbar", "offset":[0, 0.121, 0.0083], "size":[1.33, 0.045, 0.0014], "colour":"board"},
+        {"name":"sill", "offset":[0, -0.578, 0.007], "size":[1.551, 0.072, 0.005], "colour":"seam"},
+        {"name":"rolled blind", "offset":[0, 0.525, 0.008], "size":[1.498, 0.142, 0.004], "colour":"face"},
+        {"name":"blind hem", "offset":[0, 0.439, 0.008], "size":[1.498, 0.03, 0.004], "colour":"edge"}
+      ],
+      "boardEdges": true,
+      "tokens": [
+        "edge",
+        "paper",
+        "board",
+        "seam",
+        "face"
+      ]
+    },
+    "door": {
+      "origin": [1.25, 0, -1.6],
+      "parts": [
+        {"name":"shadow gap", "offset":[0, 1, -0.064], "size":[0.9, 2, 0.012], "colour":"ink"},
+        {"name":"leaf", "offset":[0, 0.998, -0.033], "size":[0.859, 1.938, 0.038], "colour":"board"},
+        {"name":"left jamb", "offset":[-0.477, 1, 0.001], "size":[0.069, 2, 0.016], "colour":"seam"},
+        {"name":"right jamb", "offset":[0.477, 1, 0.001], "size":[0.069, 2, 0.016], "colour":"seam"},
+        {"name":"head", "offset":[0, 2.04, 0.001], "size":[1.023, 0.08, 0.016], "colour":"seam"},
+        {"name":"upper panel", "offset":[0, 1.453, -0.008], "size":[0.691, 0.809, 0.012], "colour":"face"},
+        {"name":"lower panel", "offset":[0, 0.483, -0.008], "size":[0.691, 0.711, 0.012], "colour":"face"},
+        {"name":"lock", "offset":[-0.339, 0.961, -0.005], "size":[0.076, 0.177, 0.02], "colour":"ink"},
+        {"name":"lever", "offset":[-0.272, 0.984, 0.006], "size":[0.188, 0.041, 0.008], "colour":"ink"},
+        {"name":"threshold", "offset":[0, 0.003, 0.04], "size":[0.891, 0.006, 0.08], "colour":"edge"}
+      ],
+      "boardEdges": true,
+      "tokens": [
+        "ink",
+        "board",
+        "seam",
+        "face",
+        "edge"
+      ]
+    },
+    "swing": {
+      "origin": [1.7, 0, -1.6],
+      "parts": [
+        {
+          "name": "arc 1",
+          "offset": [-0.882107, 0.003, 0.057816],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 3.75
+        },
+        {
+          "name": "arc 2",
+          "offset": [-0.867014, 0.003, 0.17246],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 11.25
+        },
+        {
+          "name": "arc 3",
+          "offset": [-0.837086, 0.003, 0.284152],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 18.75
+        },
+        {
+          "name": "arc 4",
+          "offset": [-0.792836, 0.003, 0.390983],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 26.25
+        },
+        {
+          "name": "arc 5",
+          "offset": [-0.735019, 0.003, 0.491124],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 33.75
+        },
+        {
+          "name": "arc 6",
+          "offset": [-0.664626, 0.003, 0.582862],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 41.25
+        },
+        {
+          "name": "arc 7",
+          "offset": [-0.582862, 0.003, 0.664626],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 48.75
+        },
+        {
+          "name": "arc 8",
+          "offset": [-0.491124, 0.003, 0.735019],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 56.25
+        },
+        {
+          "name": "arc 9",
+          "offset": [-0.390983, 0.003, 0.792836],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 63.75
+        },
+        {
+          "name": "arc 10",
+          "offset": [-0.284152, 0.003, 0.837086],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 71.25
+        },
+        {
+          "name": "arc 11",
+          "offset": [-0.17246, 0.003, 0.867014],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 78.75
+        },
+        {
+          "name": "arc 12",
+          "offset": [-0.057816, 0.003, 0.882107],
+          "size": [0.023, 0.003, 0.088],
+          "colour": "seam",
+          "rotateY": 86.25
+        },
+        {"name":"open edge", "offset":[0, 0.003, 0.44], "size":[0.022, 0.003, 0.88], "colour":"seam"}
+      ],
+      "tokens": [
+        "seam"
+      ]
+    },
+    "rug": {
+      "origin": [-0.2, 0, 0.03],
+      "parts": [
+        {"name":"bound edge", "offset":[0, 0.001, 0], "size":[2.61, 0.001, 1.53], "colour":"board"},
+        {"name":"weave", "offset":[0, 0.0018, 0], "size":[2.51, 0.0004, 1.431], "colour":"face"},
+        {"name":"wide border left", "offset":[-1.179, 0.0023, 0], "size":[0.052, 0.0006, 1.42], "colour":"edge"},
+        {"name":"fine border left", "offset":[-1.11, 0.0023, 0], "size":[0.018, 0.0006, 1.42], "colour":"edge"},
+        {"name":"wide border right", "offset":[1.179, 0.0023, 0], "size":[0.052, 0.0006, 1.42], "colour":"edge"},
+        {"name":"fine border right", "offset":[1.11, 0.0023, 0], "size":[0.018, 0.0006, 1.42], "colour":"edge"}
+      ],
+      "tokens": [
+        "board",
+        "face",
+        "edge"
+      ]
+    },
+    "shelfStrap": {
+      "origin": [2, 1.8, -0.85],
+      "show": "shelfStrapped",
+      "target": "shelf",
+      "parts": [
+        {"name":"wall plate", "offset":[0, 0.145, 0], "size":[0.017, 0.232, 0.276], "colour":"tape"},
+        {"name":"wall band", "offset":[-0.004, 0.062, 0], "size":[0.01, 0.124, 0.136], "colour":"tape"},
+        {"name":"top band", "offset":[-0.1345, 0.004, 0], "size":[0.269, 0.008, 0.136], "colour":"tape"},
+        {"name":"band bend", "offset":[-0.193, 0.004, 0.136], "size":[0.153, 0.008, 0.136], "colour":"tape"},
+        {"name":"end plate", "offset":[-0.185, -0.076, 0.198], "size":[0.242, 0.162, 0.016], "colour":"tape"},
+        {"name":"left bolt", "offset":[-0.261, -0.096, 0.207], "size":[0.035, 0.035, 0.002], "colour":"ink"},
+        {"name":"right bolt", "offset":[-0.109, -0.096, 0.207], "size":[0.035, 0.035, 0.002], "colour":"ink"},
+        {"name":"lower bolt", "offset":[-0.009, 0.195, -0.083], "size":[0.002, 0.036, 0.036], "colour":"ink"},
+        {"name":"upper bolt", "offset":[-0.009, 0.195, 0.083], "size":[0.002, 0.036, 0.036], "colour":"ink"}
+      ],
+      "tokens": [
+        "tape",
+        "ink"
+      ]
+    },
+    "cupboardStrap": {
+      "origin": [-2, 1.9, -0.075],
+      "show": "cupboardStrapped",
+      "target": "cupboard",
+      "parts": [
+        {"name":"wall plate", "offset":[0, 0.145, 0], "size":[0.017, 0.232, 0.276], "colour":"tape"},
+        {"name":"wall band", "offset":[0.004, 0.062, 0], "size":[0.01, 0.124, 0.136], "colour":"tape"},
+        {"name":"top band", "offset":[0.18, 0.004, 0], "size":[0.36, 0.008, 0.136], "colour":"tape"},
+        {"name":"front plate", "offset":[0.364, -0.092, 0], "size":[0.009, 0.188, 0.235], "colour":"tape"},
+        {"name":"rear wall bolt", "offset":[0.009, 0.195, -0.083], "size":[0.002, 0.036, 0.036], "colour":"ink"},
+        {"name":"rear front bolt", "offset":[0.369, -0.12, -0.066], "size":[0.002, 0.032, 0.032], "colour":"ink"},
+        {"name":"near wall bolt", "offset":[0.009, 0.195, 0.083], "size":[0.002, 0.036, 0.036], "colour":"ink"},
+        {"name":"near front bolt", "offset":[0.369, -0.12, 0.066], "size":[0.002, 0.032, 0.032], "colour":"ink"}
+      ],
+      "tokens": [
+        "tape",
+        "ink"
+      ]
+    },
+    "sleep": {
+      "origin": [-0.2, 0, -0.075],
+      "zone": "sleep",
+      "bedMoved": {
+        "origin": [1.5, 0, 0.55],
+        "yawDegrees": 90
+      },
+      "parts": [
+        {
+          "name": "far",
+          "offset": [0, 0.006, -0.494],
+          "size": [2.076, 0.002, 0.038],
+          "colour": "tape",
+          "settled": {
+            "offset": [0, 0.006, -0.535],
+            "size": [2.24, 0.002, 0.12]
+          },
+          "occupied": {
+            "colour": "ink"
+          },
+          "bedMoved": {
+            "offset": [0, 0.006, -0.494],
+            "size": [2.076, 0.002, 0.038],
+            "settled": {
+              "offset": [0.026, 0.006, -0.535],
+              "size": [2.148, 0.002, 0.12]
+            },
+            "occupied": {
+              "colour": "ink"
+            }
+          }
+        },
+        {
+          "name": "left",
+          "offset": [-1.019, 0.006, 0],
+          "size": [0.038, 0.002, 0.95],
+          "colour": "tape",
+          "settled": {
+            "offset": [-1.06, 0.006, 0],
+            "size": [0.12, 0.002, 0.95]
+          },
+          "occupied": {
+            "colour": "ink"
+          },
+          "bedMoved": {
+            "offset": [-1.019, 0.006, 0],
+            "size": [0.038, 0.002, 0.95],
+            "settled": {
+              "offset": [-1.024, 0.006, 0],
+              "size": [0.048, 0.002, 0.95]
+            },
+            "occupied": {
+              "colour": "ink"
+            }
+          }
+        },
+        {
+          "name": "right",
+          "offset": [1.019, 0.006, 0],
+          "size": [0.038, 0.002, 0.95],
+          "colour": "tape",
+          "settled": {
+            "offset": [1.06, 0.006, 0],
+            "size": [0.12, 0.002, 0.95]
+          },
+          "occupied": {
+            "colour": "ink"
+          },
+          "bedMoved": {
+            "offset": [1.019, 0.006, 0],
+            "size": [0.038, 0.002, 0.95],
+            "settled": {
+              "offset": [1.05, 0.006, 0],
+              "size": [0.1, 0.002, 0.95]
+            },
+            "occupied": {
+              "colour": "ink"
+            }
+          }
+        },
+        {
+          "name": "near",
+          "offset": [0, 0.006, 0.494],
+          "size": [2.076, 0.002, 0.038],
+          "colour": "tape",
+          "settled": {
+            "offset": [0, 0.006, 0.535],
+            "size": [2.24, 0.002, 0.12]
+          },
+          "occupied": {
+            "colour": "ink"
+          },
+          "bedMoved": {
+            "offset": [0, 0.006, 0.4865],
+            "size": [2.076, 0.002, 0.023],
+            "settled": {
+              "offset": [0.026, 0.006, 0.4865],
+              "size": [2.148, 0.002, 0.023]
+            },
+            "occupied": {
+              "colour": "ink"
+            }
+          }
+        },
+        {
+          "name": "stripe 1",
+          "offset": [-0.94, 0.008, 0.535],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36,
+          "bedMoved": {
+            "offset": [-0.94, 0.008, -0.535]
+          }
+        },
+        {
+          "name": "stripe 2",
+          "offset": [-0.75, 0.008, 0.535],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36,
+          "bedMoved": {
+            "offset": [-0.75, 0.008, -0.535]
+          }
+        },
+        {
+          "name": "stripe 3",
+          "offset": [0.64, 0.008, 0.535],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36,
+          "bedMoved": {
+            "offset": [0.6, 0.008, -0.535]
+          }
+        },
+        {
+          "name": "stripe 4",
+          "offset": [0.81, 0.008, 0.535],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36,
+          "bedMoved": {
+            "offset": [0.77, 0.008, -0.535]
+          }
+        },
+        {
+          "name": "stripe 5",
+          "offset": [0.98, 0.008, 0.535],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36,
+          "bedMoved": {
+            "offset": [0.94, 0.008, -0.535]
+          }
+        },
+        {
+          "name": "stripe 6",
+          "offset": [1.06, 0.008, -0.38],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54,
+          "bedMoved": {
+            "offset": [1.05, 0.008, -0.38],
+            "size": [0.05, 0.002, 0.084]
+          }
+        },
+        {
+          "name": "stripe 7",
+          "offset": [1.06, 0.008, -0.19],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54,
+          "bedMoved": {
+            "offset": [1.05, 0.008, -0.19],
+            "size": [0.05, 0.002, 0.084]
+          }
+        },
+        {
+          "name": "stripe 8",
+          "offset": [1.06, 0.008, 0],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54,
+          "bedMoved": {
+            "offset": [1.05, 0.008, 0],
+            "size": [0.05, 0.002, 0.084]
+          }
+        },
+        {
+          "name": "stripe 9",
+          "offset": [1.06, 0.008, 0.19],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54,
+          "bedMoved": {
+            "offset": [1.05, 0.008, 0.19],
+            "size": [0.05, 0.002, 0.084]
+          }
+        },
+        {
+          "name": "stripe 10",
+          "offset": [1.06, 0.008, 0.38],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54,
+          "bedMoved": {
+            "offset": [1.05, 0.008, 0.38],
+            "size": [0.05, 0.002, 0.084]
+          }
+        }
+      ],
+      "tokens": [
+        "tape",
+        "ink",
+        "paper"
+      ]
+    },
+    "shelter": {
+      "origin": [0, 0, 1.225],
+      "zone": "shelter",
+      "parts": [
+        {
+          "name": "far",
+          "offset": [0, 0.006, -0.356],
+          "size": [1.5, 0.002, 0.038],
+          "colour": "tape",
+          "settled": {
+            "offset": [0, 0.006, -0.315],
+            "size": [1.5, 0.002, 0.12]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "left",
+          "offset": [-0.731, 0.006, 0],
+          "size": [0.038, 0.002, 0.674],
+          "colour": "tape",
+          "settled": {
+            "offset": [-0.69, 0.006, 0],
+            "size": [0.12, 0.002, 0.51]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "right",
+          "offset": [0.731, 0.006, 0],
+          "size": [0.038, 0.002, 0.674],
+          "colour": "tape",
+          "settled": {
+            "offset": [0.69, 0.006, 0],
+            "size": [0.12, 0.002, 0.51]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "near",
+          "offset": [0, 0.006, 0.356],
+          "size": [1.5, 0.002, 0.038],
+          "colour": "tape",
+          "settled": {
+            "offset": [0, 0.006, 0.315],
+            "size": [1.5, 0.002, 0.12]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "stripe 1",
+          "offset": [-0.6, 0.008, 0.315],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 2",
+          "offset": [-0.3, 0.008, 0.315],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 3",
+          "offset": [0, 0.008, 0.315],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 4",
+          "offset": [0.3, 0.008, 0.315],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 5",
+          "offset": [0.6, 0.008, 0.315],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 6",
+          "offset": [0.69, 0.008, -0.204],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 7",
+          "offset": [0.69, 0.008, -0.102],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 8",
+          "offset": [0.69, 0.008, 0],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 9",
+          "offset": [0.69, 0.008, 0.102],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 10",
+          "offset": [0.69, 0.008, 0.204],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        }
+      ],
+      "tokens": [
+        "tape",
+        "ink",
+        "paper"
+      ]
+    },
+    "wayOut": {
+      "origin": [1.265, 0, -1.1],
+      "zone": "wayOut",
+      "parts": [
+        {
+          "name": "far",
+          "offset": [0, 0.006, -0.401],
+          "size": [0.67, 0.002, 0.038],
+          "colour": "tape",
+          "settled": {
+            "offset": [0, 0.006, -0.36],
+            "size": [0.67, 0.002, 0.12]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "left",
+          "offset": [-0.316, 0.006, 0.0625],
+          "size": [0.038, 0.002, 0.889],
+          "colour": "tape",
+          "settled": {
+            "offset": [-0.275, 0.006, 0.0625],
+            "size": [0.12, 0.002, 0.725]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "right",
+          "offset": [0.316, 0.006, 0.0625],
+          "size": [0.038, 0.002, 0.889],
+          "colour": "tape",
+          "settled": {
+            "offset": [0.275, 0.006, 0.0625],
+            "size": [0.12, 0.002, 0.725]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "near",
+          "offset": [0, 0.006, 0.526],
+          "size": [0.67, 0.002, 0.038],
+          "colour": "tape",
+          "settled": {
+            "offset": [0, 0.006, 0.485],
+            "size": [0.67, 0.002, 0.12]
+          },
+          "occupied": {
+            "colour": "ink"
+          }
+        },
+        {
+          "name": "stripe 1",
+          "offset": [-0.268, 0.008, 0.485],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 2",
+          "offset": [-0.134, 0.008, 0.485],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 3",
+          "offset": [0, 0.008, 0.485],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 4",
+          "offset": [0.134, 0.008, 0.485],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 5",
+          "offset": [0.268, 0.008, 0.485],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": -36
+        },
+        {
+          "name": "stripe 6",
+          "offset": [0.275, 0.008, -0.228],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 7",
+          "offset": [0.275, 0.008, -0.084],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 8",
+          "offset": [0.275, 0.008, 0.06],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 9",
+          "offset": [0.275, 0.008, 0.204],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        },
+        {
+          "name": "stripe 10",
+          "offset": [0.275, 0.008, 0.348],
+          "size": [0.057, 0.002, 0.102],
+          "colour": "paper",
+          "show": "occupied",
+          "rotateY": 54
+        }
+      ],
+      "tokens": [
+        "tape",
+        "ink",
+        "paper"
+      ]
+    },
+    "bedMove": {
+      "origin": [1.5, 0, 0.55],
+      "show": "bedMoved",
+      "yawDegrees": 90,
+      "parts": [
+        {"name":"foot", "offset":[-0.957, 0.004, 0], "size":[0.086, 0.003, 0.95], "colour":"tape", "hideWhenOccupied": "sleep"},
+        {"name":"far rail", "offset":[0, 0.004, -0.448], "size":[1.828, 0.003, 0.054], "colour":"tape", "hideWhenOccupied": "sleep"},
+        {"name":"head", "offset":[0.957, 0.004, 0], "size":[0.086, 0.003, 0.95], "colour":"tape", "hideWhenOccupied": "sleep"},
+        {"name":"near rail", "offset":[0, 0.004, 0.448], "size":[1.828, 0.003, 0.054], "colour":"tape", "hideWhenOccupied": "sleep"}
+      ],
+      "tokens": [
+        "tape"
+      ]
+    }
+  },
+  "boardBevel": 0.004,
+  "rotation": "Local XYZ Euler degrees, applied Z then Y then X. Bevel is an inward radius in metres. Square unless bevel is set or the group specifies board edges.",
+  "marking": "Use base until settled. Apply bedMoved if selected, then settled. If the current zone has a counted item, apply occupied last and show its bars. Never tint a blocked zone with tape."
+}

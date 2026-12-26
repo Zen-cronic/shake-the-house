@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "6.0.0",
+    "@fontsource/baloo-2": "6.0.0",
+    "three": "0.180.0"
+  }
+}
