@@ -1,6 +1,6 @@
 # Shake the house
 
-A small flat sits in front of you like a doll's house. You take hold of it and that starts an earthquake: strong shaking for seven seconds. The shelf tips, the cupboard comes down on the bed. Touch the figure under the desk and you are under that desk at life size. Go back out, strap the shelf, move the bed, and run the same shake again to see what changed.
+A small flat sits in front of you like a doll's house. You take hold of it and that starts an earthquake: strong shaking for seven seconds. The shelf tips, the cupboard comes down on the bed. Touch the figure under the desk and you are under that desk at life size. Go back out, strap the shelf, strap the cupboard, move the bed, and run the same shake again to see what changed.
 
 It is a native Kotlin app for PICO headsets, built on the PICO Spatial SDK, and it runs in PICO's emulator.
 
@@ -11,9 +11,10 @@ This is a way to look at one room. It is not a safety tool and it does not predi
 - A box room at one tenth size with a shelf, a tall cupboard, a floor lamp, a bed and a desk, all made from simple blocks.
 - One stored shake, kept as a list of timed floor positions in `app/src/main/assets/recorded_shake.csv`. It is made from sine waves by `tools/make_recorded_shake.py`. It is not a record of a real earthquake.
 - Physics from the SDK's own collision and rigid body components. Ten replays of the same stored shake in the emulator ended the same way each time (see "Repeat test").
-- Two views of the same room: on the table, and at life size from under the desk.
-- Two fixes: strap the shelf, move the bed.
-- A plain result: how many heavy items came down where you sleep, shelter or leave, and whether the way out is blocked or clear, before and after the fixes.
+- Two views of the same room: on the table, and at life size from under the desk, facing the door.
+- Three fixes: strap the shelf, strap the cupboard, move the bed. With all three on, nothing heavy comes down.
+- A plain result, before and after the fixes side by side: which heavy items came down where you sleep, where you shelter and in the way out, how many that is, and whether the way out is blocked or clear. A heavy item that falls anywhere else is named in a line of its own, so the count never hides it.
+- Comfort controls: a one-line note before the shake says what will happen, Stop ends the shake at once and stands the room up again, and Skip to the result shows the room at rest without playing the shake. There is no sound.
 
 ## Build and run in the emulator
 
@@ -39,10 +40,11 @@ $ADB shell am start -n com.kaungzinhein.shakethehouse/.platform.LaunchActivity
 
 The room appears in front of you with a panel to its right.
 
-- **Start the shake** plays the stored shake. **Stop** ends it at once.
+- **Start the shake** plays the stored shake. **Stop** ends it at once and stands the room up again.
+- **Skip to the result** shows the room as the stored shake leaves it, without playing the shake. It is the same end state a full run gives: kept from an earlier run of the same room, or worked out by a run that goes through every step and is not drawn.
 - Dragging a wall or the floor of the model also starts it, once your hand has moved about 5 cm. The hand only starts the shake. What plays is always the same stored shake.
-- **Go inside** (or a tap on the figure) puts you under the desk at life size. **Back to the table** returns.
-- **Strap the shelf** and **Move the bed** change the room. Shake again and the panel shows the result before and after.
+- **Go inside** (or a tap on the figure) puts you under the desk at life size, facing the door. The panel moves with you, so Stop stays in reach. **Back to the table** returns.
+- **Strap the shelf**, **Strap the cupboard** and **Move the bed** change the room. Shake again and the panel shows the result before and after.
 
 ## Tests
 
@@ -50,7 +52,7 @@ The room appears in front of you with a panel to its right.
 ./gradlew testDebugUnitTest
 ```
 
-38 unit tests cover the geometry, the stored shake format and the result rules. They need no emulator.
+72 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, and where the room is placed at life size. They need no emulator.
 
 ## Repeat test
 
@@ -66,9 +68,20 @@ $ADB logcat -d -s ShakeTest
 
 Each run prints one `RUN {...}` line. After the last run a `SUMMARY {...}` line gives the largest difference between any two runs, per piece, in centimetres and degrees, whether every run ended the same way, and how many runs were left out. A run is left out when the engine took more than one step in a frame or a piece could not be read back.
 
-Options: `--ez strap true` and `--ez bed true` apply the fixes, `--ef gain 0.75` plays the shake at another strength. Other commands (`--es cmd ...`): `shake`, `stop`, `reset`, `inside`, `table`.
+Every run's line ends with a `state_hash`: one short text for the exact end state. Two runs with the same hash ended the same to the last bit.
 
-Two system properties, read when the app starts, change the physics for robustness checks: `debug.shakehouse.hz` (physics steps a second, default 60) and `debug.shakehouse.friction` (grip between furniture and floor, default 0.4).
+Options: `--ez strap true`, `--ez cupboard true` and `--ez bed true` apply the fixes, `--ef gain 0.75` plays the shake at another strength. Other commands (`--es cmd ...`): `shake`, `skip`, `fixes` (with the same three options), `stop`, `reset`, `inside`, `table`.
+
+`skip` prints a `SKIP {...}` line with the hash of the room it shows. While nothing else is running the app works out the result for the room on show with a run that is not drawn, and prints it as a `QUIET {...}` line in the same form as a `RUN` line.
+
+System properties, read when the app starts, change the physics for trials. None is set in normal use.
+
+| Property | What it does |
+| --- | --- |
+| `debug.shakehouse.hz` | Physics steps a second, default 60 |
+| `debug.shakehouse.friction` | Grip between furniture and floor, default 0.4 |
+| `debug.shakehouse.wardrobe` | Puts a deeper, loaded wardrobe in the cupboard's place: depth, height and width in metres, mass in kilograms, and the height of its centre of mass as a share of its height, for example `0.6,2.0,0.9,95,0.65` |
+| `debug.shakehouse.push` | Plays one steady sideways floor acceleration (m/s²) in place of the stored shake, to check a piece against the simple tipping rule |
 
 ## How the shake is kept repeatable
 
@@ -77,15 +90,16 @@ Two system properties, read when the app starts, change the physics for robustne
 - The physics clock takes at most one fixed step for each drawn frame, and the push is looked up by step number. A slow frame slows the scene. It does not change what happens.
 - Every run gets a new physics world, built at the same point of a frame whoever asked for it.
 - The push is worked out once at the stored shake's own sample rate, so a different physics step length gets the same shake.
+- Skip to the result never makes up a room. It shows an end state that a full run of the same steps produced.
 
 ## Layout of the code
 
 | Path | What it holds |
 | --- | --- |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules |
+| `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/sim` | The physics room and the controller that runs a shake |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/view` | The drawn room. `Palette.kt` holds every colour |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/content` | The stage, the panel, hand input and the debug trigger |
+| `app/src/main/java/com/kaungzinhein/shakethehouse/content` | The stage, the panel, hand input and the debug trigger. Panel sizes are at the top of `ControlPanel.kt` |
 | `tools/make_recorded_shake.py` | Writes the stored shake |
 
 ## Licence
