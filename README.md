@@ -53,7 +53,7 @@ The room appears in front of you with a panel to its right.
 ./gradlew testDebugUnitTest
 ```
 
-100 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, where the room is placed at life size, and the art data: every drawn piece of furniture is a tested one, every part stays within 1 cm of its collision box, every colour used is in the palette, each counted place has one floor marking that takes the right state, and the run of a strap reaches from its fixed wall end to the furniture when the furniture slides, tips or turns. They need no emulator. What the headset draws from these numbers is checked by eye, not by a test.
+103 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, where the room is placed at life size, and the art data: every drawn piece of furniture is a tested one, every part stays within 1 cm of its collision box, every colour used is in the palette, every face takes one tested shade, each counted place has one floor marking that takes the right state, and the run of a strap reaches from its fixed wall end to the furniture when the furniture slides, tips or turns. They need no emulator. What the headset draws from these numbers is checked by eye, not by a test.
 
 ## How the room is drawn
 
@@ -64,6 +64,8 @@ The look of the room is data. `art/room-art.json` lists every piece as a handful
 - A strap is drawn only while its fix is on. Its wall plate stays on the wall, its end plate rides on the furniture, and the flat run between them is redrawn every frame as the furniture rocks.
 - The floor markings are thin green lines until a shake has come to rest. Then each takes the widths the art data gives for a settled room, a wide band on most sides: green where nothing heavy came to rest, dark with pale stripes where something did. Moving the bed moves its marking with it, where the art data gives two of its sides narrower widths, and adds a green outline under the bed that goes when something heavy lands there.
 - All boxes of one colour in one piece are joined into a single mesh, so the room is about fifty meshes for some two hundred boxes.
+- The colours are flat. A material that takes light (`PhysicallyBasedMaterial`) is lit by the place the room stands in, and drew the palette about a quarter darker on walls and far darker under things. The room uses `UnlitMaterial` with tone mapping off instead, so a face that looks up shows its palette colour exactly. The shade of a face is fixed by the way it looks and is stored in the mesh: 1 looking up, 0.92 along the room's depth, 0.82 along its width, 0.72 looking down (`Palette.kt`). The shade belongs to the piece, so it does not change when the piece falls over. The `roughness` and `metallic` values in the palette file are not used.
+- The system draws in Display P3. A palette colour comes out on the headset as the sRGB colour it names, but a screenshot or recording holds the Display P3 values under an sRGB label, so the green looks greyer in the file than on the device. `tools/sample_colours.py` turns the values back before it compares a capture with the palette, and prints the table used to check the look.
 
 None of this is physics. Each piece still collides as the one box given in `model/RoomLayout.kt`, with the mass and friction it was tested with.
 
@@ -111,10 +113,11 @@ System properties, read when the app starts, change the physics for trials. None
 | --- | --- |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size, and the rules that turn the art data into boxes and triangles (`RoomArt.kt`) |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/sim` | The physics room and the controller that runs a shake |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/view` | The drawn room. `Palette.kt` hands out every colour, read from the palette file |
+| `app/src/main/java/com/kaungzinhein/shakethehouse/view` | The drawn room. `Palette.kt` hands out every colour, read from the palette file, and the shade of each face |
 | `art` | What the room looks like: `room-art.json` (every box), `tokens.json` (the palette), a preview renderer, proposed panel wording and a mark |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/content` | The stage, the panel, hand input and the debug trigger. Panel sizes are at the top of `ControlPanel.kt` |
 | `tools/make_recorded_shake.py` | Writes the stored shake |
+| `tools/sample_colours.py` | Compares the colours in a capture with the palette, at the points listed in `tools/sample-points` |
 
 ## Licence
 
