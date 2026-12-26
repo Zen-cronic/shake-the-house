@@ -1,0 +1,644 @@
+{
+  "units": "metres",
+  "axes": "x to the viewer's right, y up, z toward the open front: the app's frame and glTF's",
+  "palette": {
+    "option": 1,
+    "name": "White model board and green tape"
+  },
+  "colour": "COLOR_0 holds palette colour times baked shade, in linear light. Base colour is white, no texture.",
+  "shade": {
+    "up": 1.0,
+    "front": 0.9,
+    "side": 0.85,
+    "under": 0.7,
+    "occlusionStrength": 0.62,
+    "occlusionReach": 0.45,
+    "topLightStrength": 0.3
+  },
+  "files": [
+    {
+      "file": "shelf.glb",
+      "id": "shelf",
+      "kind": "body",
+      "bytes": 272168,
+      "triangles": 5552,
+      "vertices": 6604,
+      "boundsSize": [
+        0.32,
+        1.8,
+        0.8
+      ],
+      "boundsCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#5F6462",
+      "colourValuesDiffer": true,
+      "origin": "centre of the collision box",
+      "collisionSize": [
+        0.32,
+        1.8,
+        0.8
+      ],
+      "collisionCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outsideCollisionBoxCm": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "sizeMinusCollisionSizeCm": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "within1Cm": true,
+      "placeAt": [
+        1.84,
+        0.9,
+        -1.05
+      ]
+    },
+    {
+      "file": "cupboard.glb",
+      "id": "cupboard",
+      "kind": "body",
+      "bytes": 267304,
+      "triangles": 5676,
+      "vertices": 6448,
+      "boundsSize": [
+        0.372,
+        1.9,
+        0.9
+      ],
+      "boundsCentre": [
+        0.001,
+        0.0,
+        0.0
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#5A5F5C",
+      "colourValuesDiffer": true,
+      "origin": "centre of the collision box",
+      "collisionSize": [
+        0.36,
+        1.9,
+        0.9
+      ],
+      "collisionCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outsideCollisionBoxCm": [
+        0.7,
+        -0.0,
+        -0.0
+      ],
+      "sizeMinusCollisionSizeCm": [
+        1.2,
+        -0.0,
+        -0.0
+      ],
+      "within1Cm": true,
+      "placeAt": [
+        -1.82,
+        0.95,
+        -0.075
+      ]
+    },
+    {
+      "file": "lamp.glb",
+      "id": "lamp",
+      "kind": "body",
+      "bytes": 108784,
+      "triangles": 1782,
+      "vertices": 2694,
+      "boundsSize": [
+        0.3,
+        1.6,
+        0.3
+      ],
+      "boundsCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#575C5B",
+      "colourValuesDiffer": true,
+      "origin": "centre of the collision box",
+      "collisionSize": [
+        0.3,
+        1.6,
+        0.3
+      ],
+      "collisionCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outsideCollisionBoxCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sizeMinusCollisionSizeCm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "within1Cm": true,
+      "placeAt": [
+        -0.95,
+        0.8,
+        1.35
+      ]
+    },
+    {
+      "file": "bed.glb",
+      "id": "bed",
+      "kind": "body",
+      "bytes": 262080,
+      "triangles": 6076,
+      "vertices": 6237,
+      "boundsSize": [
+        1.998,
+        0.406,
+        0.95
+      ],
+      "boundsCentre": [
+        0.001,
+        0.003,
+        0.0
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#646967",
+      "colourValuesDiffer": true,
+      "origin": "centre of the collision box",
+      "collisionSize": [
+        2.0,
+        0.4,
+        0.95
+      ],
+      "collisionCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outsideCollisionBoxCm": [
+        0.0,
+        0.6,
+        -0.0
+      ],
+      "sizeMinusCollisionSizeCm": [
+        -0.2,
+        0.6,
+        -0.0
+      ],
+      "within1Cm": true,
+      "placeAt": [
+        -0.2,
+        0.2,
+        -0.075
+      ]
+    },
+    {
+      "file": "desk.glb",
+      "id": "desk",
+      "kind": "body",
+      "bytes": 159616,
+      "triangles": 3022,
+      "vertices": 3900,
+      "boundsSize": [
+        1.2,
+        0.75,
+        0.606
+      ],
+      "boundsCentre": [
+        0.0,
+        0.0,
+        0.003
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#696E6A",
+      "colourValuesDiffer": true,
+      "origin": "centre of the collision box",
+      "collisionSize": [
+        1.2,
+        0.75,
+        0.6
+      ],
+      "collisionCentre": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "outsideCollisionBoxCm": [
+        0.0,
+        0.0,
+        0.6
+      ],
+      "sizeMinusCollisionSizeCm": [
+        0.0,
+        0.0,
+        0.6
+      ],
+      "within1Cm": true,
+      "placeAt": [
+        0.0,
+        0.375,
+        1.3
+      ]
+    },
+    {
+      "file": "figure.glb",
+      "id": "figure",
+      "kind": "figure",
+      "bytes": 127120,
+      "triangles": 1704,
+      "vertices": 3216,
+      "boundsSize": [
+        0.49,
+        0.4577,
+        0.468
+      ],
+      "boundsCentre": [
+        0.0,
+        0.2288,
+        -0.0591
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#393F3E",
+      "colourValuesDiffer": true,
+      "origin": "the floor point under the figure (fittings.person.origin); the touch box centre is collisionCentre",
+      "collisionSize": [
+        0.6,
+        0.62,
+        0.5
+      ],
+      "collisionCentre": [
+        0.0,
+        0.31,
+        -0.05
+      ],
+      "outsideCollisionBoxCm": [
+        -5.5,
+        0.01,
+        -0.7
+      ],
+      "sizeMinusCollisionSizeCm": [
+        -11.0,
+        -16.23,
+        -3.2
+      ],
+      "within1Cm": true,
+      "placeAt": [
+        0.0,
+        0.0,
+        1.3
+      ]
+    },
+    {
+      "file": "room-shell.glb",
+      "id": "room-shell",
+      "kind": "shell",
+      "bytes": 613000,
+      "triangles": 16886,
+      "vertices": 14182,
+      "boundsSize": [
+        4.16,
+        2.48,
+        3.283
+      ],
+      "boundsCentre": [
+        0.0,
+        1.16,
+        -0.0385
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#838683",
+      "colourValuesDiffer": true,
+      "origin": "room origin",
+      "placeAt": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "room-shell-standing.glb",
+      "id": "room-shell-standing",
+      "kind": "shell",
+      "bytes": 613016,
+      "triangles": 16886,
+      "vertices": 14182,
+      "boundsSize": [
+        4.16,
+        2.48,
+        3.283
+      ],
+      "boundsCentre": [
+        0.0,
+        1.16,
+        -0.0385
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#7E817E",
+      "colourValuesDiffer": true,
+      "origin": "room origin",
+      "placeAt": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "shelf-strap.glb",
+      "id": "shelf-strap",
+      "kind": "strap",
+      "bytes": 8912,
+      "triangles": 100,
+      "vertices": 200,
+      "boundsSize": [
+        0.3145,
+        0.418,
+        0.346
+      ],
+      "boundsCentre": [
+        -0.1487,
+        0.052,
+        0.035
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#084F36",
+      "colourValuesDiffer": true,
+      "origin": "the group's origin in room-art.json",
+      "placeAt": [
+        2.0,
+        1.8,
+        -0.85
+      ]
+    },
+    {
+      "file": "cupboard-strap.glb",
+      "id": "cupboard-strap",
+      "kind": "strap",
+      "bytes": 7980,
+      "triangles": 88,
+      "vertices": 176,
+      "boundsSize": [
+        0.3785,
+        0.447,
+        0.276
+      ],
+      "boundsCentre": [
+        0.1808,
+        0.0375,
+        0.0
+      ],
+      "attributes": [
+        "COLOR_0",
+        "NORMAL",
+        "POSITION"
+      ],
+      "nodeIsPlain": true,
+      "material": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "roughnessFactor": 1,
+        "metallicFactor": 0,
+        "emissiveFactor": [
+          0,
+          0,
+          0
+        ],
+        "textures": 0
+      },
+      "camerasAndLights": 0,
+      "colourMeanOnScreen": "#094A34",
+      "colourValuesDiffer": true,
+      "origin": "the group's origin in room-art.json",
+      "placeAt": [
+        -2.0,
+        1.9,
+        -0.075
+      ]
+    }
+  ],
+  "totals": {
+    "note": "The two shells are alternatives: one is drawn at a time.",
+    "trianglesDrawnAtOnce": 40886,
+    "trianglesAllFiles": 57772,
+    "bytesAllFiles": 2439980,
+    "worstOutsideCollisionBoxCm": 0.7,
+    "everyBodyWithin1Cm": true
+  }
+}

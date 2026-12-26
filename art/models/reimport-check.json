@@ -1,0 +1,103 @@
+{
+  "shelf": {
+    "file": "shelf.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0035,
+    "grey": false,
+    "ok": true
+  },
+  "cupboard": {
+    "file": "cupboard.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0027,
+    "grey": false,
+    "ok": true
+  },
+  "lamp": {
+    "file": "lamp.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0041,
+    "grey": false,
+    "ok": true
+  },
+  "bed": {
+    "file": "bed.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0041,
+    "grey": false,
+    "ok": true
+  },
+  "desk": {
+    "file": "desk.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0029,
+    "grey": false,
+    "ok": true
+  },
+  "figure": {
+    "file": "figure.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0039,
+    "grey": false,
+    "ok": true
+  },
+  "room-shell": {
+    "file": "room-shell.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0038,
+    "grey": false,
+    "ok": true
+  },
+  "room-shell-standing": {
+    "file": "room-shell-standing.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0037,
+    "grey": false,
+    "ok": true
+  },
+  "shelf-strap": {
+    "file": "shelf-strap.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0015,
+    "grey": false,
+    "ok": true
+  },
+  "cupboard-strap": {
+    "file": "cupboard-strap.glb",
+    "importedWithATurn": false,
+    "sizeDifferenceMm": 0.0,
+    "farthestCornerFromSourceMm": 0.0,
+    "colourAttribute": "Color",
+    "largestColourDifference": 0.0015,
+    "grey": false,
+    "ok": true
+  },
+  "still": "art/preview/blender/check-reimported.png"
+}
