@@ -31,6 +31,14 @@ data class Rot(val x: Float, val y: Float, val z: Float, val w: Float) {
 
     fun inverse() = Rot(-x, -y, -z, w)
 
+    /** The rotation that turns by [o] first and then by this one. */
+    operator fun times(o: Rot) = Rot(
+        w * o.x + x * o.w + y * o.z - z * o.y,
+        w * o.y - x * o.z + y * o.w + z * o.x,
+        w * o.z + x * o.y - y * o.x + z * o.w,
+        w * o.w - x * o.x - y * o.y - z * o.z,
+    )
+
     /**
      * Smallest angle in degrees that turns this rotation into [other]. Worked out from the
      * rotation between the two, which stays exact for the very small angles a resting piece has.
@@ -52,6 +60,33 @@ data class Rot(val x: Float, val y: Float, val z: Float, val w: Float) {
         fun aboutY(degrees: Float): Rot {
             val half = Math.toRadians(degrees.toDouble()) / 2.0
             return Rot(0f, sin(half).toFloat(), 0f, cos(half).toFloat())
+        }
+
+        fun aboutX(degrees: Float): Rot {
+            val half = Math.toRadians(degrees.toDouble()) / 2.0
+            return Rot(sin(half).toFloat(), 0f, 0f, cos(half).toFloat())
+        }
+
+        fun aboutZ(degrees: Float): Rot {
+            val half = Math.toRadians(degrees.toDouble()) / 2.0
+            return Rot(0f, 0f, sin(half).toFloat(), cos(half).toFloat())
+        }
+
+        /** Turns given in degrees about each axis, applied about z first, then y, then x. */
+        fun turns(xDegrees: Float, yDegrees: Float, zDegrees: Float): Rot {
+            if (xDegrees == 0f && yDegrees == 0f && zDegrees == 0f) return IDENTITY
+            return aboutX(xDegrees) * aboutY(yDegrees) * aboutZ(zDegrees)
+        }
+
+        /** The smallest turn that takes the direction [from] to the direction [to]. Both must have length. */
+        fun between(from: Vec3, to: Vec3): Rot {
+            val a = from * (1f / from.length())
+            val b = to * (1f / to.length())
+            val axis = a.cross(b)
+            val w = 1f + a.dot(b)
+            val length = sqrt(axis.dot(axis) + w * w)
+            if (length < 1e-6f) return IDENTITY
+            return Rot(axis.x / length, axis.y / length, axis.z / length, w / length)
         }
     }
 }
