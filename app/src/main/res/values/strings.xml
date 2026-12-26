@@ -14,7 +14,9 @@
     <string name="action_table">Back to the table</string>
 
     <string name="fix_strap_on">Strap the shelf</string>
-    <string name="fix_strap_off">Take the strap off</string>
+    <string name="fix_strap_off">Unstrap the shelf</string>
+    <string name="fix_cupboard_on">Strap the cupboard</string>
+    <string name="fix_cupboard_off">Unstrap the cupboard</string>
     <string name="fix_bed_on">Move the bed</string>
     <string name="fix_bed_off">Put the bed back</string>
 
@@ -27,4 +29,7 @@
     <string name="result_way_out_blocked">Way out: blocked</string>
     <string name="result_way_out_clear">Way out: clear</string>
     <string name="result_nothing">nothing</string>
+    <string name="result_and">and</string>
+    <string name="result_fell_elsewhere">The %1$s fell onto the open floor</string>
+    <string name="result_still_fell_elsewhere">The %1$s still fell onto the open floor</string>
 </resources>

@@ -402,7 +402,7 @@ class ShakeController(
         return buildString {
             append("{\"run\":$index,\"of\":$total,\"trigger\":\"${active.trigger}\",\"valid\":${active.invalid == null},")
             active.invalid?.let { append("\"invalid_reason\":\"$it\",") }
-            append("\"strap\":${active.fixes.shelfStrapped},\"bed_moved\":${active.fixes.bedMoved},\"gain\":${fmt(active.gain)},")
+            append("\"strap\":${active.fixes.shelfStrapped},\"bed_moved\":${active.fixes.bedMoved},\"cupboard_strap\":${active.fixes.cupboardStrapped},\"gain\":${fmt(active.gain)},")
             append("\"steps\":${sim.steps},\"frames\":${active.frames},\"timed_frames\":${frames.size},\"counter_travel\":${fmt(sim.counterTravel())},")
             append("\"frames_without_step\":${active.framesWithoutStep},\"frames_with_many_steps\":${active.framesWithManySteps},")
             append("\"frame_ms_median\":${fmt(median)},\"frame_ms_p95\":${fmt(pick(0.95f))},\"frame_ms_max\":${fmt(pick(1f))},")
@@ -410,6 +410,7 @@ class ShakeController(
             append("\"end_drift_cm\":${fmt(active.endDriftCm)},\"end_drift_deg\":${fmt(active.endDriftDegrees)},")
             append("\"way_out_blocked\":${outcome.wayOutBlocked},")
             append("\"heavy_in_places\":${outcome.heavyItemsInPlaces},\"heavy_total\":${outcome.heavyItemsTotal},")
+            append("\"heavy_down_elsewhere\":[${outcome.heavyItemsDownElsewhere.joinToString(",") { "\"$it\"" }}],")
             append("\"state_hash\":\"$hash\",\"items\":[")
             append(outcome.items.joinToString(",") { item ->
                 val p = item.pose.position

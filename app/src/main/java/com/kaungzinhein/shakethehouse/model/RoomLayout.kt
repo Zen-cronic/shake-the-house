@@ -31,8 +31,14 @@ data class Item(
     val startPose get() = Pose(centre, Rot.aboutY(yawDegrees))
 }
 
-/** The two changes a person can make before shaking the room again. */
-data class Fixes(val shelfStrapped: Boolean = false, val bedMoved: Boolean = false)
+/** The changes a person can make before shaking the room again. */
+data class Fixes(
+    val shelfStrapped: Boolean = false,
+    val bedMoved: Boolean = false,
+    val cupboardStrapped: Boolean = false,
+) {
+    val any get() = shelfStrapped || bedMoved || cupboardStrapped
+}
 
 data class RoomLayout(
     val items: List<Item>,
@@ -91,6 +97,14 @@ object Room {
             massKg = 80f,
             size = Vec3(0.36f, 1.9f, 0.9f),
             centre = Vec3(-HALF_WIDTH + 0.18f, 0.95f, -0.075f),
+            strapStop = if (fixes.cupboardStrapped) {
+                Zone(
+                    Vec3(-HALF_WIDTH + 0.36f + STRAP_SLACK, 1.65f, -0.825f),
+                    Vec3(-HALF_WIDTH + 0.36f + STRAP_SLACK + 0.04f, 1.95f, 0.675f),
+                )
+            } else {
+                null
+            },
             parts = listOf(
                 BoxPart(Vec3(0.36f, 1.9f, 0.9f), Vec3.ZERO, Surface.DARK_WOOD),
                 BoxPart(Vec3(0.02f, 1.7f, 0.02f), Vec3(0.18f, 0f, 0f), Surface.PALE_WOOD),

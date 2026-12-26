@@ -164,6 +164,7 @@ private class DebugReceiver(private val controller: ShakeController) : Broadcast
         val fixes = Fixes(
             shelfStrapped = intent.getBooleanExtra("strap", false),
             bedMoved = intent.getBooleanExtra("bed", false),
+            cupboardStrapped = intent.getBooleanExtra("cupboard", false),
         )
         when (val cmd = intent.getStringExtra("cmd")) {
             "replay" -> controller.startTest(intent.getIntExtra("runs", 1).coerceIn(1, MAX_RUNS), fixes, gain(intent))

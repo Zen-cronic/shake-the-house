@@ -77,17 +77,23 @@ fun ControlPanel(controller: ShakeController) {
             Button(enabled = !running, onClick = { controller.setFixes(panel.fixes.copy(shelfStrapped = !panel.fixes.shelfStrapped)) }) {
                 Text(stringResource(if (panel.fixes.shelfStrapped) R.string.fix_strap_off else R.string.fix_strap_on), fontSize = TEXT_SIZE)
             }
+            Button(enabled = !running, onClick = { controller.setFixes(panel.fixes.copy(cupboardStrapped = !panel.fixes.cupboardStrapped)) }) {
+                Text(
+                    stringResource(if (panel.fixes.cupboardStrapped) R.string.fix_cupboard_off else R.string.fix_cupboard_on),
+                    fontSize = TEXT_SIZE,
+                )
+            }
             Button(enabled = !running, onClick = { controller.setFixes(panel.fixes.copy(bedMoved = !panel.fixes.bedMoved)) }) {
                 Text(stringResource(if (panel.fixes.bedMoved) R.string.fix_bed_off else R.string.fix_bed_on), fontSize = TEXT_SIZE)
             }
         }
-        panel.before?.let { ResultBlock(stringResource(R.string.result_before), it) }
-        panel.after?.let { ResultBlock(stringResource(R.string.result_after), it) }
+        panel.before?.let { ResultBlock(stringResource(R.string.result_before), it, afterFixes = false) }
+        panel.after?.let { ResultBlock(stringResource(R.string.result_after), it, afterFixes = true) }
     }
 }
 
 @Composable
-private fun ResultBlock(title: String, outcome: Outcome) {
+private fun ResultBlock(title: String, outcome: Outcome, afterFixes: Boolean) {
     val colours = PicoTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, fontSize = HEADING_SIZE, fontWeight = FontWeight.Bold, color = colours.labelPrimary)
@@ -108,8 +114,22 @@ private fun ResultBlock(title: String, outcome: Outcome) {
             fontSize = TEXT_SIZE,
             color = colours.labelPrimary,
         )
+        // A heavy item on the open floor is in none of the three places, so it gets its own line.
+        if (outcome.heavyItemsDownElsewhere.isNotEmpty()) {
+            val names = joinNames(outcome.heavyItemsDownElsewhere.map { it.lowercase() })
+            Text(
+                stringResource(if (afterFixes) R.string.result_still_fell_elsewhere else R.string.result_fell_elsewhere, names),
+                fontSize = TEXT_SIZE,
+                color = colours.labelPrimary,
+            )
+        }
     }
 }
+
+/** "shelf", "shelf and cupboard", "shelf, cupboard and bed". */
+@Composable
+private fun joinNames(names: List<String>): String =
+    if (names.size <= 1) names.joinToString("") else names.dropLast(1).joinToString(", ") + " " + stringResource(R.string.result_and) + " " + names.last()
 
 @Composable
 private fun namesIn(outcome: Outcome, place: Place): String {

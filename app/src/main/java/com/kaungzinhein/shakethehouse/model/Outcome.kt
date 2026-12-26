@@ -21,6 +21,11 @@ data class Outcome(
     val wayOutBlocked: Boolean,
     val heavyItemsInPlaces: Int,
     val heavyItemsTotal: Int,
+    /**
+     * Labels of heavy items that tipped over and rest in none of the three counted places.
+     * They are not in the count, and the result names them so the count never hides them.
+     */
+    val heavyItemsDownElsewhere: List<String> = emptyList(),
 ) {
     fun item(id: String) = items.first { it.id == id }
     val fallen get() = items.filter { it.fell }.map { it.id }
@@ -79,6 +84,9 @@ class PlaceTracker(private val layout: RoomLayout) {
             wayOutBlocked = heavy.any { Place.WAY_OUT in atEnd.getValue(it.id) },
             heavyItemsInPlaces = heavy.count { atEnd.getValue(it.id).isNotEmpty() },
             heavyItemsTotal = heavy.size,
+            heavyItemsDownElsewhere = heavy
+                .filter { item -> atEnd.getValue(item.id).isEmpty() && results.first { it.id == item.id }.fell }
+                .map { it.label },
         )
     }
 

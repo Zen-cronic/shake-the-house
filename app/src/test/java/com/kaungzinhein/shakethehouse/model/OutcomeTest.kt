@@ -47,6 +47,37 @@ class OutcomeTest {
     }
 
     @Test
+    fun aHeavyItemDownOnTheOpenFloorIsNamedEvenThoughItIsNotCounted() {
+        val bedMoved = Room.layout(Fixes(bedMoved = true))
+        val poses = bedMoved.items.associate { it.id to it.startPose }
+        // The cupboard lying flat on the floor where the bed used to be.
+        val cupboardDown = Pose(Vec3(-0.57f, 0.18f, -0.07f), Rot(0f, 0f, -0.70710677f, 0.70710677f))
+        val outcome = PlaceTracker(bedMoved).outcome(poses + (Room.CUPBOARD to cupboardDown))
+        assertEquals(0, outcome.heavyItemsInPlaces)
+        assertEquals(listOf("Cupboard"), outcome.heavyItemsDownElsewhere)
+    }
+
+    @Test
+    fun aHeavyItemDownInACountedPlaceIsNotNamedTwice() {
+        val outcome = PlaceTracker(layout).outcome(start + (Room.SHELF to shelfDown))
+        assertEquals(1, outcome.heavyItemsInPlaces)
+        assertTrue(outcome.heavyItemsDownElsewhere.isEmpty())
+    }
+
+    @Test
+    fun aLightItemDownOnTheOpenFloorIsNotNamed() {
+        val lampDown = Pose(Vec3(-0.9f, 0.15f, 0.6f), Rot(0f, 0f, 0.70710677f, 0.70710677f))
+        val outcome = PlaceTracker(layout).outcome(start + (Room.LAMP to lampDown))
+        assertTrue(outcome.item(Room.LAMP).fell)
+        assertTrue(outcome.heavyItemsDownElsewhere.isEmpty())
+    }
+
+    @Test
+    fun aStandingRoomHasNothingDownElsewhere() {
+        assertTrue(PlaceTracker(layout).outcome(start).heavyItemsDownElsewhere.isEmpty())
+    }
+
+    @Test
     fun aPieceLeaningOnAWallHasTippedAndARockingPieceHasNot() {
         val leaning = Pose(start.getValue(Room.LAMP).position, Rot(0f, 0f, 0.2923717f, 0.9563048f))
         assertTrue(PlaceTracker(layout).outcome(start + (Room.LAMP to leaning)).item(Room.LAMP).fell)

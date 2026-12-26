@@ -80,10 +80,12 @@ class RoomView {
             group.addChild(holder)
             items[item.id] = holder
             item.strapStop?.let { stop ->
-                // Two straps drawn from the wall to where the top of the piece is held.
-                val length = Room.HALF_WIDTH - stop.max.x
+                // Two straps drawn from the nearer side wall to where the top of the piece is held.
+                val onRightWall = item.centre.x > 0f
+                val length = if (onRightWall) Room.HALF_WIDTH - stop.max.x else stop.min.x + Room.HALF_WIDTH
+                val middleX = if (onRightWall) Room.HALF_WIDTH - length / 2f else -Room.HALF_WIDTH + length / 2f
                 for (z in listOf(item.centre.z - 0.25f, item.centre.z + 0.25f)) {
-                    group.addChild(block(Vec3(length, 0.03f, 0.06f), Vec3(Room.HALF_WIDTH - length / 2f, item.size.y + 0.02f, z), Surface.STRAP))
+                    group.addChild(block(Vec3(length, 0.03f, 0.06f), Vec3(middleX, item.size.y + 0.02f, z), Surface.STRAP))
                 }
             }
         }
