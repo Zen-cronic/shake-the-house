@@ -450,8 +450,8 @@ class RoomArtTest {
         assertEquals(1f, up, 0f)
         assertTrue(up > front && front > side && side > under)
         // A front face stays close to its colour, and a box still reads as solid.
-        assertTrue(front >= 0.88f)
-        assertTrue("top to side step ${up - side}", up - side in 0.10f..0.20f)
+        assertTrue("top to front step ${up - front}", up - front in 0.05f..0.12f)
+        assertTrue("front to side step ${front - side}", front - side in 0.08f..0.25f)
         assertTrue(under >= 0.6f)
         // The two faces across a box from each other are drawn alike.
         assertEquals(front, Palette.shadeOf(Vec3(0f, 0f, -1f)), 0f)

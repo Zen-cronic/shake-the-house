@@ -16,11 +16,15 @@ data class Colour(val r: Float, val g: Float, val b: Float)
  * darker, by the fixed shares below, which is what keeps a box readable as a solid.
  */
 object Palette {
-    /** How much of its colour a face keeps when it looks straight up, along the room's depth, along its width, and down. */
+    /**
+     * How much of its colour a face keeps when it looks straight up, along the room's depth, along
+     * its width, and down. The first three are read off the art previews, where a wall across the
+     * back keeps about 0.90 of its colour and a wall down the side about 0.71.
+     */
     const val SHADE_UP = 1f
-    const val SHADE_FRONT = 0.92f
-    const val SHADE_SIDE = 0.82f
-    const val SHADE_UNDER = 0.72f
+    const val SHADE_FRONT = 0.90f
+    const val SHADE_SIDE = 0.72f
+    const val SHADE_UNDER = 0.66f
 
     val names: Set<String> get() = RoomArtData.colours.keys
 
