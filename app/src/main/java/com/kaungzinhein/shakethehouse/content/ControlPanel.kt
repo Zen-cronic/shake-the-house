@@ -74,6 +74,7 @@ fun ControlPanel(controller: ShakeController) {
             text = when {
                 panel.testRuns > 0 -> stringResource(R.string.status_test, panel.testRun, panel.testRuns)
                 panel.working -> stringResource(R.string.status_working)
+                panel.noResult && panel.phase == Phase.IDLE -> stringResource(R.string.status_no_result)
                 panel.phase == Phase.SETTLING -> stringResource(R.string.status_settling)
                 panel.phase == Phase.SHAKING -> stringResource(R.string.status_shaking)
                 panel.phase == Phase.RESTING -> stringResource(R.string.status_resting)
@@ -112,7 +113,7 @@ fun ControlPanel(controller: ShakeController) {
             // At life size the panel stays short so it does not cover the room. It says what the
             // room on show came to, and the table is back by the model.
             ResultColumn.onShow(panel.fixes, panel.settled, panel.before, panel.after)?.let {
-                ResultLine(ResultColumn.of(it), afterFixes = panel.fixes.any)
+                ResultLine(ResultColumn.of(it), afterFixes = panel.fixes.any && panel.before != null)
             }
         } else if (panel.before != null || panel.after != null) {
             ResultTable(panel.before?.let { ResultColumn.of(it) }, panel.after?.let { ResultColumn.of(it) })
@@ -195,7 +196,11 @@ private fun ResultTable(before: ResultColumn?, after: ResultColumn?) {
         }
         after?.takeIf { it.downElsewhere.isNotEmpty() }?.let {
             Text(
-                stringResource(R.string.result_fell_elsewhere_after, inASentence(it.downElsewhere)),
+                // "Still" only when there is a result from before the fixes to compare with.
+                stringResource(
+                    if (before != null) R.string.result_fell_elsewhere_after else R.string.result_fell_elsewhere,
+                    inASentence(it.downElsewhere),
+                ),
                 fontSize = TEXT_SIZE,
                 color = colours.labelPrimary,
             )

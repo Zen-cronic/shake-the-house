@@ -16,7 +16,9 @@ data class ResultColumn(
 ) {
     companion object {
         fun of(outcome: Outcome): ResultColumn {
-            fun namesIn(place: Place) = outcome.items.filter { place in it.places }.map { it.label.lowercase() }
+            // Heavy items only, the same rule as the count under them.
+            fun namesIn(place: Place) =
+                outcome.items.filter { it.countsAsHeavy && place in it.places }.map { it.label.lowercase() }
             return ResultColumn(
                 whereYouSleep = namesIn(Place.SLEEP),
                 whereYouShelter = namesIn(Place.SHELTER),

@@ -44,13 +44,13 @@ private const val TAG = "ShakeStage"
 private class StageParts(context: Context) {
     init {
         if (context.isDebuggable()) {
-            DebugOptions.stepsPerSecond()?.let { RoomSim.stepSeconds = 1f / it }
+            // Every setting is set every time, so one that has been cleared goes back to normal.
+            RoomSim.stepSeconds = 1f / (DebugOptions.stepsPerSecond() ?: RoomSim.DEFAULT_STEPS_PER_SECOND)
             Room.wardrobeOnTrial = DebugOptions.wardrobe()
             ShakeController.steadyPushOnTrial = DebugOptions.steadyPush()
-            DebugOptions.friction()?.let {
-                RoomSim.staticFriction = it
-                RoomSim.dynamicFriction = it * 0.875f
-            }
+            val friction = DebugOptions.friction()
+            RoomSim.staticFriction = friction ?: RoomSim.DEFAULT_STATIC_FRICTION
+            RoomSim.dynamicFriction = friction?.let { it * 0.875f } ?: RoomSim.DEFAULT_DYNAMIC_FRICTION
         }
     }
 
@@ -219,12 +219,7 @@ private object DebugOptions {
      * in kilograms, and the height of its centre of mass as a share of its height.
      * adb shell setprop debug.shakehouse.wardrobe 0.6,1.8,0.9,95,0.62
      */
-    fun wardrobe(): Wardrobe? {
-        val n = read("debug.shakehouse.wardrobe").split(",").mapNotNull { it.trim().toFloatOrNull() }
-        if (n.size != 5) return null
-        val sensible = n[0] in 0.2f..1f && n[1] in 1f..2.3f && n[2] in 0.4f..1.5f && n[3] in 10f..300f && n[4] in 0.3f..0.8f
-        return if (sensible) Wardrobe(n[0], n[1], n[2], n[3], n[4]) else null
-    }
+    fun wardrobe(): Wardrobe? = Wardrobe.parse(read("debug.shakehouse.wardrobe"))
 
     /** A steady sideways floor acceleration in place of the stored shake: adb shell setprop debug.shakehouse.push -2.6 */
     fun steadyPush(): Float? = read("debug.shakehouse.push").toFloatOrNull()?.takeIf { it in -10f..10f && it != 0f }

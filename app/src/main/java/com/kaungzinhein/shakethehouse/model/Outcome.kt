@@ -5,6 +5,8 @@ enum class Place { SLEEP, SHELTER, WAY_OUT }
 data class ItemResult(
     val id: String,
     val label: String,
+    /** Heavy enough to count in the result. A light piece is watched and logged, never counted. */
+    val countsAsHeavy: Boolean,
     val pose: Pose,
     val tiltDegrees: Float,
     val movedCm: Float,
@@ -70,6 +72,7 @@ class PlaceTracker(private val layout: RoomLayout) {
             ItemResult(
                 id = item.id,
                 label = item.label,
+                countsAsHeavy = item.countsAsHeavy,
                 pose = pose,
                 tiltDegrees = tilt,
                 movedCm = (pose.position - item.centre).length() * 100f,

@@ -217,11 +217,14 @@ class RoomSim(private val anchor: Entity) {
 
     companion object {
         /** Length of one physics step. Debug builds can change it before the first room is built. */
-        var stepSeconds = 1f / 60f
+        const val DEFAULT_STEPS_PER_SECOND = 60f
+        var stepSeconds = 1f / DEFAULT_STEPS_PER_SECOND
         const val GRAVITY = 9.81f
         /** Grip between furniture and floor. Debug builds can change it before a room is built. */
-        var staticFriction = 0.4f
-        var dynamicFriction = 0.35f
+        const val DEFAULT_STATIC_FRICTION = 0.4f
+        const val DEFAULT_DYNAMIC_FRICTION = 0.35f
+        var staticFriction = DEFAULT_STATIC_FRICTION
+        var dynamicFriction = DEFAULT_DYNAMIC_FRICTION
         private const val POSITION_ITERATIONS = 8
         private const val VELOCITY_ITERATIONS = 2
         private const val ANGULAR_DAMPING = 0.05f

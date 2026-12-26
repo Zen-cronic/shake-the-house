@@ -110,6 +110,34 @@ class RoomLayoutTest {
     }
 
     @Test
+    fun aWardrobeOnTrialIsReadFromFiveNumbers() {
+        assertEquals(loadedWardrobe, Wardrobe.parse("0.6, 2.0,0.9,95,0.65"))
+        assertNull(Wardrobe.parse(""))
+        assertNull(Wardrobe.parse("0.6,2.0,0.9,95"))
+        assertNull(Wardrobe.parse("0.6,2.0,0.9,95,high"))
+        assertNull(Wardrobe.parse("0.6,2.0,0.9,95,0.65,1"))
+    }
+
+    @Test
+    fun theDeepestWardrobeAllowedStartsClearOfEverythingElse() {
+        assertNull(Wardrobe.parse("0.8,2.0,0.9,95,0.65"))
+        val deepest = Wardrobe.parse("${Wardrobe.MAX_DEPTH},2.3,1.5,300,0.8")!!
+        for (fixes in listOf(Fixes(), Fixes(bedMoved = true))) {
+            val wardrobe = Room.wardrobeItem(deepest, fixes)
+            val others = Room.layout(fixes).items.filter { it.id != Room.CUPBOARD }
+            for (other in others) {
+                val zone = Zone(other.centre - other.halfSize, other.centre + other.halfSize)
+                val yawed = other.yawDegrees != 0f
+                val box = if (yawed) Zone(
+                    Vec3(other.centre.x - other.halfSize.z, other.centre.y - other.halfSize.y, other.centre.z - other.halfSize.x),
+                    Vec3(other.centre.x + other.halfSize.z, other.centre.y + other.halfSize.y, other.centre.z + other.halfSize.x),
+                ) else zone
+                assertFalse("${other.id} with $fixes", Boxes.overlaps(wardrobe.centre, wardrobe.halfSize, Rot.IDENTITY, box))
+            }
+        }
+    }
+
+    @Test
     fun theRoomUsesTheWardrobeOnlyWhileOneIsOnTrial() {
         try {
             Room.wardrobeOnTrial = loadedWardrobe

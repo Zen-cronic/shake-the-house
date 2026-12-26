@@ -52,7 +52,7 @@ The room appears in front of you with a panel to its right.
 ./gradlew testDebugUnitTest
 ```
 
-72 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, and where the room is placed at life size. They need no emulator.
+75 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, and where the room is placed at life size. They need no emulator.
 
 ## Repeat test
 

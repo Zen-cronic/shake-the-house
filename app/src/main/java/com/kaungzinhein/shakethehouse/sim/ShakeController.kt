@@ -44,6 +44,9 @@ class PanelState {
 
     /** A skip was asked for and its result is still being worked out. */
     var working by mutableStateOf(false)
+
+    /** The last shake or skip gave no result that could be checked, and the room was stood up again. */
+    var noResult by mutableStateOf(false)
 }
 
 /**
@@ -147,6 +150,7 @@ class ShakeController(
     fun startShake(trigger: String) {
         if (!started || isRunning || skipPending) return
         run = null // a quiet run, if one was going, gives way
+        panel.noResult = false
         queued = Queued(panel.fixes, 1f, trigger)
         panel.phase = Phase.SETTLING
     }
@@ -158,6 +162,8 @@ class ShakeController(
      */
     fun skipToResult() {
         if (!started || test != null || skipPending) return
+        spendGrab()
+        panel.noResult = false
         val fixes = panel.fixes
         val kept = settledRooms.of(fixes)
         if (kept != null) {
@@ -205,7 +211,9 @@ class ShakeController(
         queued = null
         test = null
         skipPending = false
+        spendGrab()
         panel.working = false
+        panel.noResult = false
         panel.testRun = 0
         panel.testRuns = 0
         sim.setFloorAcceleration(Vec3.ZERO)
@@ -286,6 +294,9 @@ class ShakeController(
         val moved = grabOffset + delta
         val reach = moved.length()
         grabOffset = if (reach > GRAB_NUDGE_LIMIT) moved * (GRAB_NUDGE_LIMIT / reach) else moved
+        // A hold that was there while a shake ran, or while a skip was worked out, has had its
+        // turn: it takes a fresh hold to start the next shake.
+        if (isRunning || skipPending) spendGrab()
         // One hold starts one shake, however long the hand keeps moving.
         if (grabPath >= GRAB_START_PATH && !grabHasStartedAShake && !isRunning && panel.viewMode == ViewMode.TABLE) {
             grabHasStartedAShake = true
@@ -298,6 +309,12 @@ class ShakeController(
         grabbing = false
     }
 
+    /** After a stop, a reset or a skip, the hand that is still holding the model does not start a shake. */
+    private fun spendGrab() {
+        if (grabbing) grabHasStartedAShake = true
+        grabPath = 0f
+    }
+
     fun onFrame(deltaSeconds: Float) {
         if (!started) return
         queued?.let { next ->
@@ -307,6 +324,8 @@ class ShakeController(
                 layout = Room.layout(next.fixes)
                 sim.build(layout)
             } else {
+                // The "after" on the panel belongs to the fixes it was measured with.
+                if (next.fixes != panel.fixes) panel.after = null
                 panel.fixes = next.fixes
                 rebuild()
             }
@@ -454,6 +473,11 @@ class ShakeController(
         }
         if (currentTest == null) {
             panel.phase = Phase.IDLE
+            if (!valid) {
+                // A run that could not be checked leaves no fallen room on show without a result.
+                rebuild()
+                panel.noResult = true
+            }
             return
         }
         if (valid) {
@@ -510,6 +534,7 @@ class ShakeController(
             // No result could be worked out. The room is stood up again and nothing is claimed.
             skipPending = false
             panel.working = false
+            panel.noResult = true
             rebuild()
             Log.w(TAG, "SKIP {\"source\":\"none\",\"reason\":\"${active.invalid}\"}")
         }
@@ -628,7 +653,9 @@ class ShakeController(
         if (!grabbing) grabOffset = grabOffset * (1f - (deltaSeconds * 12f).coerceAtMost(1f))
         val shakeSeconds = (sim.steps - settleSteps) * RoomSim.stepSeconds
         val active = run
-        val floor = if (active != null && !active.quiet && shakeSeconds > 0f) recording.positionAt(shakeSeconds) * active.gain else Vec3.ZERO
+        // A steady push on trial has no back and forth to draw.
+        val drawn = active != null && !active.quiet && shakeSeconds > 0f && steadyPushOnTrial == null
+        val floor = if (active != null && drawn) recording.positionAt(shakeSeconds) * active.gain else Vec3.ZERO
         val onTable = 1f - zoom
         view.setSway((floor + grabOffset * (1f / TABLE_SCALE)) * onTable)
     }

@@ -1,12 +1,13 @@
 <resources>
     <string name="app_name">Shake the house</string>
 
-    <string name="status_ready">Furniture will fall for about seven seconds. Stop ends it at once.</string>
+    <string name="status_ready">Strong shaking for about seven seconds. Furniture may fall. Stop ends it.</string>
     <string name="status_settling">Starting</string>
     <string name="status_shaking">Strong shaking, hard to stay standing</string>
     <string name="status_resting">Waiting for the room to come to rest</string>
     <string name="status_settled">The room has come to rest</string>
     <string name="status_working">Working out the result</string>
+    <string name="status_no_result">The result could not be worked out. Start the shake to see it.</string>
     <string name="status_test">Replaying the stored shake, run %1$d of %2$d</string>
 
     <string name="action_start">Start the shake</string>

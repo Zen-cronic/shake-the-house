@@ -66,7 +66,7 @@ class LifeSizeViewTest {
     }
 
     @Test
-    fun theBedDoesNotHideTheFloorInFrontOfTheDoor() {
+    fun theBedDoesNotHideAShelfLyingInFrontOfTheDoor() {
         // A sight line from the eyes to the top of a shelf lying in front of the door (32 cm high)
         // must pass over or beside the bed all the way.
         val bed = layout.items.first { it.id == Room.BED }

@@ -50,7 +50,6 @@ data class RoomLayout(
     val personFloorPosition: Vec3,
 )
 
-/** Inside of the room in metres. The floor is y = 0, the open front is +z, the door is in the back wall. */
 /**
  * A deeper, loaded wardrobe to try in the cupboard's place. It is not part of the tested room:
  * a debug build can ask for it to see how such a piece behaves in the same stored shake.
@@ -62,8 +61,22 @@ data class Wardrobe(
     val massKg: Float,
     /** Height of the centre of mass as a share of the wardrobe's height. Half is an evenly loaded box. */
     val massCentreShare: Float,
-)
+) {
+    companion object {
+        /** The bed starts 80 cm from the wall. A wardrobe on trial stays clear of it. */
+        const val MAX_DEPTH = 0.75f
 
+        /** "depth,height,width,mass,share", for example "0.6,2.0,0.9,95,0.65". Anything that does not fit the room is refused. */
+        fun parse(text: String): Wardrobe? {
+            val n = text.split(",").map { it.trim().toFloatOrNull() ?: return null }
+            if (n.size != 5) return null
+            val fits = n[0] in 0.2f..MAX_DEPTH && n[1] in 1f..2.3f && n[2] in 0.4f..1.5f && n[3] in 10f..300f && n[4] in 0.3f..0.8f
+            return if (fits) Wardrobe(n[0], n[1], n[2], n[3], n[4]) else null
+        }
+    }
+}
+
+/** Inside of the room in metres. The floor is y = 0, the open front is +z, the door is in the back wall. */
 object Room {
     const val WIDTH = 4.0f
     const val DEPTH = 3.2f

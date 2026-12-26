@@ -62,6 +62,8 @@ class SettledRoomsTest {
         rooms.keep(Fixes(), settledFor(Fixes()))
         assertFalse(rooms.worthTrying(Fixes()))
         assertEquals(settledFor(Fixes()).hash, rooms.of(Fixes())!!.hash)
+        // The count starts again: one more failure is the first of two, not the second.
+        assertTrue(rooms.failed(Fixes()))
     }
 
     @Test

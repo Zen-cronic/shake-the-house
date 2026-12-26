@@ -58,6 +58,20 @@ class ResultColumnTest {
     }
 
     @Test
+    fun aLightItemIsNeverNamedBesideTheHeavyCount() {
+        // The lamp lying where you shelter: it is logged, and it is in neither the rows nor the count.
+        val layout = Room.layout(Fixes())
+        val lamp = layout.items.first { it.id == Room.LAMP }
+        val underTheDesk = Pose(Vec3(0f, lamp.halfSize.x, 1.0f), lyingTowardTheRoom)
+        val outcome = PlaceTracker(layout).outcome(layout.items.associate { it.id to it.startPose } + (Room.LAMP to underTheDesk))
+        assertTrue(Place.SHELTER in outcome.item(Room.LAMP).places)
+        val column = ResultColumn.of(outcome)
+        assertTrue(column.whereYouShelter.isEmpty())
+        assertEquals(0, column.heavyItemsInPlaces)
+        assertTrue(column.downElsewhere.isEmpty())
+    }
+
+    @Test
     fun namesReadAsASentence() {
         assertEquals("", ResultColumn.inASentence(emptyList(), "and"))
         assertEquals("cupboard", ResultColumn.inASentence(listOf("cupboard"), "and"))
