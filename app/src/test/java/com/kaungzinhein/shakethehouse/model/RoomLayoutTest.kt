@@ -115,6 +115,8 @@ class RoomLayoutTest {
         assertNull(Wardrobe.parse(""))
         assertNull(Wardrobe.parse("0.6,2.0,0.9,95"))
         assertNull(Wardrobe.parse("0.6,2.0,0.9,95,high"))
+        // A word among five good numbers is refused, not skipped over.
+        assertNull(Wardrobe.parse("0.6,2.0,0.9,95,high,0.65"))
         assertNull(Wardrobe.parse("0.6,2.0,0.9,95,0.65,1"))
     }
 

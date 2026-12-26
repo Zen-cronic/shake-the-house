@@ -453,6 +453,8 @@ class ShakeController(
         val outcome = active.tracker.outcome(poses)
         val hash = EndState.hash(poses)
         val valid = active.invalid == null
+        // A hand that held the model through a shake or a skip, even without moving, has had its turn.
+        if (!active.quiet || skipPending) spendGrab()
         if (active.quiet) {
             finishQuiet(active, poses, outcome, hash)
             return
