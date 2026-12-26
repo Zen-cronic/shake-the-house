@@ -2,20 +2,20 @@
     <string name="app_name">Shake the house</string>
 
     <string name="status_ready">Strong shaking for about seven seconds. Furniture may fall. Stop ends it.</string>
-    <string name="status_settling">Starting</string>
-    <string name="status_shaking">Strong shaking, hard to stay standing</string>
-    <string name="status_resting">Waiting for the room to come to rest</string>
+    <string name="status_settling">The room is settling before the shake.</string>
+    <string name="status_shaking">The room is shaking hard. Standing would be difficult.</string>
+    <string name="status_resting">The shaking has stopped. Furniture is settling.</string>
     <string name="status_settled">The room has come to rest</string>
-    <string name="status_working">Working out the result</string>
-    <string name="status_no_result">The result could not be worked out. Start the shake to see it.</string>
-    <string name="status_test">Replaying the stored shake, run %1$d of %2$d</string>
+    <string name="status_working">Calculating where the furniture will end up in this model.</string>
+    <string name="status_no_result">The model couldn’t calculate the result. Start the shake to see what happens.</string>
+    <string name="status_test">Replaying the same shake, run %1$d of %2$d</string>
 
     <string name="action_start">Start the shake</string>
     <string name="action_stop">Stop</string>
     <string name="action_skip">Skip to the result</string>
-    <string name="action_reset">Reset the room</string>
-    <string name="action_inside">Go inside</string>
-    <string name="action_table">Back to the table</string>
+    <string name="action_reset">Reset furniture</string>
+    <string name="action_inside">Look from under the desk</string>
+    <string name="action_table">Return to the table</string>
 
     <string name="fix_strap_on">Strap the shelf</string>
     <string name="fix_strap_off">Unstrap the shelf</string>
@@ -34,7 +34,7 @@
     <string name="result_count">%1$d of %2$d</string>
     <string name="result_blocked">blocked</string>
     <string name="result_clear">clear</string>
-    <string name="result_nothing">nothing</string>
+    <string name="result_nothing">none</string>
     <string name="result_not_yet">not shaken yet</string>
     <string name="result_and">and</string>
     <string name="result_line_blocked">Way out blocked. Heavy items down where you sleep, shelter or leave: %1$d of %2$d</string>

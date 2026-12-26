@@ -222,7 +222,7 @@ private fun ResultRow(label: String, before: String, after: String, colour: Colo
 @Composable
 private fun inASentence(names: List<String>): String = ResultColumn.inASentence(names, stringResource(R.string.result_and))
 
-/** The names in a table cell, or "nothing". */
+/** The names in a table cell, or "none". */
 @Composable
 private fun names(names: List<String>): String =
     if (names.isEmpty()) stringResource(R.string.result_nothing) else names.joinToString(", ")
