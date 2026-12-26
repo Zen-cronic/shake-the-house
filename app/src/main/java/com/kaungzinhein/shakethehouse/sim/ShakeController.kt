@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.kaungzinhein.shakethehouse.model.Boxes
 import com.kaungzinhein.shakethehouse.model.Fixes
+import com.kaungzinhein.shakethehouse.model.LifeSizeView
 import com.kaungzinhein.shakethehouse.model.Outcome
 import com.kaungzinhein.shakethehouse.model.PlaceTracker
 import com.kaungzinhein.shakethehouse.model.Pose
@@ -101,6 +102,8 @@ class ShakeController(
     }
 
     fun start() {
+        // The figure looks the way the viewer will look at life size.
+        view.figureYawDegrees = -lifeSizeYaw()
         rebuild()
         started = true
         applyPlacement()
@@ -455,13 +458,18 @@ class ShakeController(
         val focus = layout.personFloorPosition + FIGURE_EYE
         val onTable = table + focus * TABLE_SCALE
         val travelling = onTable + (eye - onTable) * eased
-        view.setPlacement(travelling - focus * scale, scale)
+        // The room turns as it grows, so that at life size the viewer faces the way out.
+        val yaw = lifeSizeYaw() * eased
+        view.setPlacement(LifeSizeView.rootPosition(travelling, focus, scale, yaw), scale, yaw)
         view.setFigureVisible(eased < 0.85f)
         val panelOnTable = table + PANEL_BY_TABLE
         val panelInside = eye + PANEL_INSIDE
         val panelAt = panelOnTable + (panelInside - panelOnTable) * eased
         panelEntity?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(panelAt.x, panelAt.y, panelAt.z))
     }
+
+    private fun lifeSizeYaw(): Float =
+        LifeSizeView.roomYawDegrees(layout.personFloorPosition + FIGURE_EYE, LIFE_SIZE_AIM)
 
     /** On the table the whole model moves with the stored shake. At life size only the furniture moves. */
     private fun updateSway(deltaSeconds: Float) {
@@ -495,9 +503,16 @@ class ShakeController(
         /** The model's floor, from the viewer's head: in front and a little below eye level. */
         private val TABLE_FROM_HEAD = Vec3(-0.17f, -0.27f, -1.05f)
 
-        /** Where the viewer's eyes go at life size, from the spot the figure kneels on. */
-        private val FIGURE_EYE = Vec3(0f, 0.55f, 0.05f)
+        /**
+         * Where the viewer's eyes go at life size, from the spot the figure kneels on: under the
+         * front edge of the desk, a little toward the door side, so the bed does not hide the
+         * floor in front of the door.
+         */
+        val FIGURE_EYE = Vec3(0.35f, 0.62f, -0.25f)
+
+        /** The point of the room that is straight ahead at life size: the near side of the door. */
+        val LIFE_SIZE_AIM = Vec3(Room.DOOR_MIN_X + 0.05f, 0.6f, -Room.HALF_DEPTH)
         private val PANEL_BY_TABLE = Vec3(0.4f, 0.2f, 0.1f)
-        private val PANEL_INSIDE = Vec3(-0.3f, -0.05f, -0.8f)
+        private val PANEL_INSIDE = Vec3(-0.38f, -0.1f, -0.95f)
     }
 }

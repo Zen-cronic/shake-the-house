@@ -41,6 +41,9 @@ class RoomView {
     private var furniture: Entity? = null
     private var shown: List<Item>? = null
 
+    /** Which way the figure faces, in degrees about the upright axis. Set before the first layout is shown. */
+    var figureYawDegrees = 0f
+
     init {
         root.addChild(sway)
         buildShell()
@@ -89,7 +92,7 @@ class RoomView {
                 }
             }
         }
-        place(figure, Pose(layout.personFloorPosition, Rot.IDENTITY))
+        place(figure, Pose(layout.personFloorPosition, Rot.aboutY(figureYawDegrees)))
         sway.addChild(group)
         furniture = group
     }
@@ -108,9 +111,12 @@ class RoomView {
         if (figure.enabled != visible) figure.enabled = visible
     }
 
-    fun setPlacement(position: Vec3, scale: Float) {
+    /** Where the room's origin is, how big the room is drawn, and how far it is turned about the upright axis. */
+    fun setPlacement(position: Vec3, scale: Float, yawDegrees: Float = 0f) {
+        val turn = Rot.aboutY(yawDegrees)
         root.components[TransformComponent::class.java]?.apply {
             setPosition(Vector3(position.x, position.y, position.z))
+            quaternion = Quat(turn.x, turn.y, turn.z, turn.w)
             setScaleVector(Vector3(scale))
         }
     }
