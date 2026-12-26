@@ -22,9 +22,9 @@ import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MeshModel
 import com.pico.spatial.core.ecs.resource.MeshResource
-import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
 import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
 import com.pico.spatial.core.ecs.resource.ShapeResource
+import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
 import com.pico.spatial.core.math.Vector3
@@ -44,7 +44,7 @@ class RoomView {
     private val sway: Entity = Entity().apply { setName("room-sway") }
     private val items = LinkedHashMap<String, Entity>()
     private val grabTargets = HashSet<Long>()
-    private val materials = HashMap<String, PhysicallyBasedMaterial>()
+    private val materials = HashMap<String, UnlitMaterial>()
     private val meshes = ArrayList<MeshResource>()
     private val straps = ArrayList<Strap>()
     private val trialStraps = HashMap<String, Entity>()
@@ -262,7 +262,10 @@ class RoomView {
         sway.addChild(entity)
     }
 
-    /** One entity that draws [boxes]: all the boxes of one colour are one mesh. */
+    /**
+     * One entity that draws [boxes]: all the boxes of one colour are one mesh. Each face carries
+     * its own shade in the mesh, so one material serves every face of a colour.
+     */
     private fun drawn(name: String, boxes: List<DrawnBox>): Entity {
         val holder = Entity().apply { setName(name) }
         for ((colour, sameColour) in boxes.groupBy { it.colour }) {
@@ -270,25 +273,33 @@ class RoomView {
             val count = triangles.positions.size / 3
             val positions = ArrayList<Vector3>(count)
             val normals = ArrayList<Vector3>(count)
+            val shades = ArrayList<Color4>(count)
             for (i in 0 until count) {
+                val normal = Vec3(triangles.normals[3 * i], triangles.normals[3 * i + 1], triangles.normals[3 * i + 2])
                 positions.add(Vector3(triangles.positions[3 * i], triangles.positions[3 * i + 1], triangles.positions[3 * i + 2]))
-                normals.add(Vector3(triangles.normals[3 * i], triangles.normals[3 * i + 1], triangles.normals[3 * i + 2]))
+                normals.add(Vector3(normal.x, normal.y, normal.z))
+                val light = Palette.lightOf(Palette.shadeOf(normal))
+                shades.add(Color4(light, light, light, 1f))
             }
-            val mesh = MeshResource.createWithMeshModel(MeshModel(positions, List(count) { it }, normals), name = "$name-$colour")
+            val model = MeshModel(positions = positions, triangleIndices = List(count) { it }, normals = normals, colors = shades)
+            val mesh = MeshResource.createWithMeshModel(model, name = "$name-$colour")
             meshes.add(mesh)
             holder.addChild(ModelEntity(mesh, material(colour)))
         }
         return holder
     }
 
-    /** One opaque material for each palette colour, kept for the life of the view. */
-    private fun material(name: String): PhysicallyBasedMaterial =
+    /**
+     * One opaque material for each palette colour, kept for the life of the view. It takes no
+     * light from the place around it and is not tone mapped, so the colour on screen is the
+     * palette colour times the face's shade.
+     */
+    private fun material(name: String): UnlitMaterial =
         materials.getOrPut(name) {
             val colour = Palette.colourOf(name)
-            PhysicallyBasedMaterial.create(BlendingMode.OPAQUE).apply {
+            UnlitMaterial.create(BlendingMode.OPAQUE).apply {
                 setBaseColor(Color4(colour.r, colour.g, colour.b, 1f))
-                setRoughness(Palette.ROUGHNESS)
-                setMetallic(Palette.METALLIC)
+                setApplyToneMapping(false)
                 toGlobal()
             }
         }

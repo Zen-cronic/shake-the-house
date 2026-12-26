@@ -440,6 +440,60 @@ class RoomArtTest {
         assertEquals(RoomArtData.bodies.sumOf { it.parts.size } + RoomArtData.fittings.sumOf { it.parts.size }, boxes)
     }
 
+    @Test
+    fun aFaceIsShadedByTheWayItLooks() {
+        val up = Palette.shadeOf(Vec3(0f, 1f, 0f))
+        val front = Palette.shadeOf(Vec3(0f, 0f, 1f))
+        val side = Palette.shadeOf(Vec3(1f, 0f, 0f))
+        val under = Palette.shadeOf(Vec3(0f, -1f, 0f))
+        // A face that looks up keeps the palette colour exactly.
+        assertEquals(1f, up, 0f)
+        assertTrue(up > front && front > side && side > under)
+        // A front face stays close to its colour, and a box still reads as solid.
+        assertTrue(front >= 0.88f)
+        assertTrue("top to side step ${up - side}", up - side in 0.10f..0.20f)
+        assertTrue(under >= 0.6f)
+        // The two faces across a box from each other are drawn alike.
+        assertEquals(front, Palette.shadeOf(Vec3(0f, 0f, -1f)), 0f)
+        assertEquals(side, Palette.shadeOf(Vec3(-1f, 0f, 0f)), 0f)
+        // A cut edge lies between the two faces it joins, and the length of the direction does not matter.
+        val cut = Palette.shadeOf(Vec3(0f, 1f, 1f))
+        assertTrue(cut < up && cut > front)
+        assertEquals(cut, Palette.shadeOf(Vec3(0f, 0.2f, 0.2f)), 1e-6f)
+        val lowCut = Palette.shadeOf(Vec3(1f, -1f, 0f))
+        assertTrue(lowCut < side && lowCut > under)
+    }
+
+    @Test
+    fun aShadeIsHandedOverAsAnAmountOfLight() {
+        // Mesh colours are amounts of light, so a shade is turned before it is given to a mesh.
+        assertEquals(1f, Palette.lightOf(1f), 0f)
+        assertEquals(0f, Palette.lightOf(0f), 0f)
+        assertEquals(0.2140f, Palette.lightOf(0.5f), 1e-4f)
+        assertEquals(0.0031f, Palette.lightOf(0.04f), 1e-4f)
+        var last = -1f
+        for (i in 0..100) {
+            val light = Palette.lightOf(i / 100f)
+            assertTrue(light > last)
+            last = light
+        }
+    }
+
+    @Test
+    fun everyDrawnFaceOfTheRoomGetsOneShade() {
+        for (group in everyGroup) {
+            val mesh = ArtMeshes.of(RoomArt.boxes(group))
+            for (t in 0 until mesh.triangles) {
+                val shades = (0 until 3).map {
+                    Palette.shadeOf(Vec3(mesh.normals[9 * t + 3 * it], mesh.normals[9 * t + 3 * it + 1], mesh.normals[9 * t + 3 * it + 2]))
+                }
+                assertEquals(shades[0], shades[1], 0f)
+                assertEquals(shades[0], shades[2], 0f)
+                assertTrue("${group.id} triangle $t shade ${shades[0]}", shades[0] in Palette.shadeOf(Vec3(0f, -1f, 0f))..1f)
+            }
+        }
+    }
+
     /** Every triangle has a unit normal that points away from the middle of the box, and no corner lies outside the box. */
     private fun checkMesh(mesh: ArtMesh, box: DrawnBox) {
         assertEquals(mesh.positions.size, mesh.normals.size)
