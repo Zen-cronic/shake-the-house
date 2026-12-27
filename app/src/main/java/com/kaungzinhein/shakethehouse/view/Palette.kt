@@ -59,6 +59,15 @@ object Palette {
     }
 
     /**
+     * Every palette colour as amounts of red, green and blue light, the way a model file stores
+     * the colour of a corner.
+     */
+    val lights: Map<String, FloatArray>
+        get() = names.associateWith { name ->
+            colourOf(name).let { floatArrayOf(lightOf(it.r), lightOf(it.g), lightOf(it.b)) }
+        }
+
+    /**
      * The palette lists colours as they look on a screen, and a material takes them the same way:
      * the engine turns them into amounts of light itself. Turning them here as well was tried and
      * came out much too dark.

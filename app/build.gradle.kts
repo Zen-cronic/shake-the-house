@@ -44,8 +44,8 @@ android {
 }
 
 /**
- * Writes the drawn room as Kotlin from the two art files, so those files stay the only place
- * where a box or a colour is written down. A change to either file changes the next build.
+ * Writes the drawn room as Kotlin from the art files, so those files stay the only place where
+ * a box, a colour or a model file is written down. A change to any of them changes the next build.
  */
 abstract class GenerateRoomArt : DefaultTask() {
     @get:InputFile
@@ -55,6 +55,10 @@ abstract class GenerateRoomArt : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val tokens: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val models: RegularFileProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -138,18 +142,77 @@ abstract class GenerateRoomArt : DefaultTask() {
         val file = outputDir.get().file("com/kaungzinhein/shakethehouse/model/RoomArtData.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(out.toString())
+
+        // The model files, as art/models/manifest.json lists them.
+        val manifest = JsonSlurper().parse(models.get().asFile) as Map<*, *>
+        val listed = (manifest["files"] as List<*>).map { it as Map<*, *> }
+        val shadow = listed.firstOrNull { it["strengthRange"] != null }
+            ?: throw GradleException("manifest.json: no file gives a strengthRange for the shadow")
+        val data = StringBuilder()
+        data.append("// Written by the build from art/models/manifest.json. Change that file, not this one.\n")
+        data.append("package com.kaungzinhein.shakethehouse.model\n\n")
+        data.append("object RoomModelData {\n")
+        data.append("    /** How solid the shadow under a piece is at its darkest. */\n")
+        data.append("    const val SHADOW_STRENGTH = ${num((shadow["strengthRange"] as List<*>)[1])}\n\n")
+        data.append("    val files: List<ModelFile> = listOf(\n")
+        for (entry in listed) {
+            val fields = arrayListOf(
+                "id = ${text(entry["id"])}",
+                "file = ${text(entry["file"])}",
+                "kind = ${text(entry["kind"])}",
+                "triangles = ${(entry["triangles"] as Number).toInt()}",
+                "vertices = ${(entry["vertices"] as Number).toInt()}",
+            )
+            entry["collisionSize"]?.let { fields.add("collisionSize = ${vec(it)}") }
+            entry["anchorInShelf"]?.let { fields.add("anchorInShelf = ${vec(it)}") }
+            data.append("        ModelFile(${fields.joinToString(", ")}),\n")
+        }
+        data.append("    )\n}\n")
+        outputDir.get().file("com/kaungzinhein/shakethehouse/model/RoomModelData.kt").asFile.writeText(data.toString())
+    }
+}
+
+/** Puts the model files the manifest lists where the app can open them. A listed file that is missing stops the build. */
+abstract class PackRoomModels : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val models: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun pack() {
+        val from = models.get().asFile
+        val into = outputDir.get().dir("models").asFile
+        into.deleteRecursively()
+        into.mkdirs()
+        val manifest = JsonSlurper().parse(from.resolve("manifest.json")) as Map<*, *>
+        for (entry in manifest["files"] as List<*>) {
+            val name = (entry as Map<*, *>)["file"].toString()
+            val file = from.resolve(name)
+            if (!file.isFile) throw GradleException("manifest.json lists $name, which is not in art/models")
+            file.copyTo(into.resolve(name))
+        }
     }
 }
 
 val generateRoomArt = tasks.register<GenerateRoomArt>("generateRoomArt") {
     roomArt.set(rootProject.layout.projectDirectory.file("art/room-art.json"))
     tokens.set(rootProject.layout.projectDirectory.file("art/tokens.json"))
+    models.set(rootProject.layout.projectDirectory.file("art/models/manifest.json"))
     outputDir.set(layout.buildDirectory.dir("generated/roomArt/kotlin"))
+}
+
+val packRoomModels = tasks.register<PackRoomModels>("packRoomModels") {
+    models.set(rootProject.layout.projectDirectory.dir("art/models"))
+    outputDir.set(layout.buildDirectory.dir("generated/roomModels/assets"))
 }
 
 androidComponents {
     onVariants { variant ->
         variant.sources.java?.addGeneratedSourceDirectory(generateRoomArt, GenerateRoomArt::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(packRoomModels, PackRoomModels::outputDir)
     }
 }
 
