@@ -17,11 +17,16 @@ A capture from the headset or the emulator holds Display P3 values, although the
 labelled sRGB, so each patch is turned into sRGB before it is compared. Add --as-captured to
 compare the values as they are in the file.
 
-The two lists in tools/sample-points go with captures of the room at rest with no fixes, taken
+The lists in tools/sample-points go with captures of the room at rest with no fixes, taken
 after placing the model with
-    adb shell setprop debug.shakehouse "table=-0.24,1.36,-0.80"   (table-close.json)
+    adb shell setprop debug.shakehouse "table=-0.24,1.36,-0.80"   (table-close-models.json, table-close.json)
     adb shell setprop debug.shakehouse "table=-0.05,1.76,-0.72"   (from-below.json)
-and starting the app again.
+and starting the app again. table-close-models.json is for the room drawn with its models. The
+other two are for the room drawn as plain boxes (adb shell setprop debug.shakehouse.draw boxes).
+
+A model carries its own shading, so a face of one is darker where it meets the floor or stands
+under something, and the floor is darker in the soft shadow under a piece. A point in such a
+place names its face with ", shaded" after the way it looks. It is listed and not checked.
 
 Needs the sips tool that comes with macOS to read the PNG. Nothing else is installed.
 
