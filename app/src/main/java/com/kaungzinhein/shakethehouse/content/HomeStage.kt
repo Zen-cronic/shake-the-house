@@ -15,12 +15,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import com.kaungzinhein.shakethehouse.model.Fixes
 import com.kaungzinhein.shakethehouse.model.Room
+import com.kaungzinhein.shakethehouse.model.RoomModels
 import com.kaungzinhein.shakethehouse.model.ShakeRecording
 import com.kaungzinhein.shakethehouse.model.Vec3
 import com.kaungzinhein.shakethehouse.model.Wardrobe
 import com.kaungzinhein.shakethehouse.sim.RoomSim
 import com.kaungzinhein.shakethehouse.sim.ShakeController
 import com.kaungzinhein.shakethehouse.sim.ViewMode
+import com.kaungzinhein.shakethehouse.view.DrawStyle
 import com.kaungzinhein.shakethehouse.view.RoomView
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.Entity
@@ -60,7 +62,12 @@ private class StageParts(context: Context) {
         // The physics room is never drawn. It is kept well below the floor, out of the way of hands and gaze.
         components[TransformComponent::class.java]?.setPosition(Vector3(0f, -40f, 0f))
     }
-    val view = RoomView()
+    // The room is drawn with its models. A debug build keeps the plain boxes too, to compare the two.
+    val view = RoomView(
+        openModel = { name -> context.assets.open("${RoomModels.FOLDER}/$name").use { it.readBytes() } },
+        keepBoxes = context.isDebuggable(),
+        startStyle = if (context.isDebuggable()) DebugOptions.drawStyle() else DrawStyle.MODELS,
+    )
     val sim = RoomSim(simAnchor)
     val head = HeadPose()
     private val places = if (context.isDebuggable()) DebugOptions.places() else emptyMap()
@@ -89,7 +96,7 @@ fun HomeStage() {
         parts.head.start()
         ActiveStage.controller = parts.controller
         registerSystem<RoomSystem>()
-        val receiver = if (context.isDebuggable()) DebugReceiver(parts.controller) else null
+        val receiver = if (context.isDebuggable()) DebugReceiver(parts.controller, parts.view) else null
         receiver?.let { context.registerReceiver(it, IntentFilter(DebugReceiver.ACTION), Context.RECEIVER_EXPORTED) }
         onDispose {
             receiver?.let { context.unregisterReceiver(it) }
@@ -137,6 +144,7 @@ fun HomeStage() {
                 content.addEntity(it)
             }
             parts.controller.start()
+            Log.i(ShakeController.TAG, "MODELS ${parts.view.modelSummary()}")
         },
         attachments = {
             AttachmentPanel(id = PANEL) { ControlPanel(parts.controller) }
@@ -163,7 +171,7 @@ private fun Context.isDebuggable() = (applicationInfo.flags and ApplicationInfo.
  * Debug builds only. Lets a test start the stored shake without a hand:
  * adb shell am broadcast -a com.kaungzinhein.shakethehouse.DEBUG --es cmd replay --ei runs 10
  */
-private class DebugReceiver(private val controller: ShakeController) : BroadcastReceiver() {
+private class DebugReceiver(private val controller: ShakeController, private val view: RoomView) : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val fixes = Fixes(
             shelfStrapped = intent.getBooleanExtra("strap", false),
@@ -179,6 +187,11 @@ private class DebugReceiver(private val controller: ShakeController) : Broadcast
             "reset" -> controller.resetRoom()
             "inside" -> controller.setViewMode(ViewMode.INSIDE)
             "table" -> controller.setViewMode(ViewMode.TABLE)
+            // Draws the room as plain boxes or with its models again: --es style boxes, --es style models.
+            "draw" -> {
+                view.show(if (intent.getStringExtra("style") == "boxes") DrawStyle.BOXES else DrawStyle.MODELS)
+                Log.i(ShakeController.TAG, "MODELS ${view.modelSummary()}")
+            }
             "grab" -> {
                 // Stands in for a hand: takes hold and moves the model by the given metres.
                 controller.onGrabStart()
@@ -223,6 +236,9 @@ private object DebugOptions {
 
     /** A steady sideways floor acceleration in place of the stored shake: adb shell setprop debug.shakehouse.push -2.6 */
     fun steadyPush(): Float? = read("debug.shakehouse.push").toFloatOrNull()?.takeIf { it in -10f..10f && it != 0f }
+
+    /** Starts the room as plain boxes in place of its models: adb shell setprop debug.shakehouse.draw boxes */
+    fun drawStyle(): DrawStyle = if (read("debug.shakehouse.draw") == "boxes") DrawStyle.BOXES else DrawStyle.MODELS
 
     /** adb shell setprop debug.shakehouse.friction 0.6 */
     fun friction(): Float? = read("debug.shakehouse.friction").toFloatOrNull()?.takeIf { it in 0.05f..2f }
