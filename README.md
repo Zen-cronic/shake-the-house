@@ -53,7 +53,7 @@ The room appears in front of you with a panel to its right.
 ./gradlew testDebugUnitTest
 ```
 
-130 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, where the room is placed at life size, the models and the art data. For the models: every piece in each of the eight rooms has a model file on disk that the reader can read, with the triangle count its list gives, inside its collision box to the centimetre and filling it from floor to top; splitting a model by colour changes no colour; the loose books show only while the shelf lies on its front; and a shadow is full under a standing piece, goes as the piece tips, comes back when it lies flat, and is half as strong under the cupboard on the bed. For the art data: every drawn piece of furniture is a tested one, every part stays within 1 cm of its collision box, every colour used is in the palette, every face takes one tested shade, each counted place has one floor marking that takes the right state, and the run of a strap reaches from its fixed wall end to the furniture when the furniture slides, tips or turns. They need no emulator. What the headset draws from these numbers is checked by eye, not by a test.
+191 unit tests cover the geometry, the stored shake format, the room and its fixes, the result rules, the panel's table values, the kept results behind Skip to the result, where the room is placed at life size, the models, the art data, what the stored shake does to each of the eight rooms, the three nights and their rules, and the record of a night with its wording (see "Three nights"). For the models: every piece in each of the eight rooms has a model file on disk that the reader can read, with the triangle count its list gives, inside its collision box to the centimetre and filling it from floor to top; splitting a model by colour changes no colour; the loose books show only while the shelf lies on its front; and a shadow is full under a standing piece, goes as the piece tips, comes back when it lies flat, and is half as strong under the cupboard on the bed. For the art data: every drawn piece of furniture is a tested one, every part stays within 1 cm of its collision box, every colour used is in the palette, every face takes one tested shade, each counted place has one floor marking that takes the right state, and the run of a strap reaches from its fixed wall end to the furniture when the furniture slides, tips or turns. They need no emulator. What the headset draws from these numbers is checked by eye, not by a test.
 
 ## How the room is drawn
 
@@ -127,6 +127,68 @@ System properties, read when the app starts, change the physics for trials, or w
 | `debug.shakehouse.push` | Plays one steady sideways floor acceleration (m/s²) in place of the stored shake, to check a piece against the simple tipping rule |
 | `debug.shakehouse.draw` | `boxes` starts the room drawn as plain boxes. Anything else, or nothing, starts it with its models |
 
+## Three nights
+
+The rules for a longer way to play are written and tested. No screen uses them yet.
+
+The plan is three nights with a growing kit. The first night is the room as found. The second brings all three fixes and takes exactly one of them. The third takes exactly two. Every night starts from the room as found, so a fix used on one night is not carried into the next. After each shake the person looks at three places, the bed, the shelter under the desk and the way out, and calls each one clear or not clear. At the end the three nights sit side by side.
+
+### What the stored shake does to each room
+
+A place is hit when a heavy piece comes to rest in it. This is the same rule as the panel's rows, counted by place instead of by piece.
+
+| Fixes | Places hit | Count | End state |
+| --- | --- | --- | --- |
+| none | the bed (cupboard), the way out (shelf) | 2 | `7254361aa4f457d7` |
+| shelf strapped | the bed (cupboard) | 1 | `c53bbf4aa47aeffe` |
+| cupboard strapped | the way out (shelf) | 1 | `8770a76bc5aae858` |
+| bed moved | the way out (shelf) | 1 | `1b2e26060921139a` |
+| shelf and cupboard strapped | none | 0 | `e5d18d914f1535dd` |
+| shelf strapped, bed moved | none | 0 | `e2b515323880c6b0` |
+| cupboard strapped, bed moved | the way out (shelf) | 1 | `f39628589d4821f4` |
+| all three | none | 0 | `2918e474384933bb` |
+
+In the two rooms where the bed has moved and the cupboard is loose, the cupboard still comes down, on the open floor where the bed was. That is in no counted place, so the result names it in a line of its own. The shelter is hit in no room. The way out is hit in every room where the shelf is not strapped.
+
+The table above is for reading. The app works its own out (`OutcomeTable` in `model/RoomsAtRest.kt`). The physics is the headset's own engine and the unit tests cannot run it, so the table starts from `app/src/main/assets/rooms_at_rest.txt`: one run line of the repeat test for each room, as the app logged it, in the order above. For each line the same result rules a run uses (`PlaceTracker`) are run again on the logged resting places, and must give the places the app logged. The tests fail if the file does not hold the eight end states above, in that order.
+
+After a change to the physics, a piece, a counted place or the stored shake, run the repeat test for each of the eight rooms, keep each log, and write the file again:
+
+```bash
+# one log for each room, named none, shelf, cupboard, bed, shelf-cupboard, shelf-bed, cupboard-bed and all-three
+# (the broadcast and its options for the fixes are under "Repeat test")
+$ADB logcat -d -s ShakeTest > logs/none.log
+
+F=app/src/main/assets/rooms_at_rest.txt
+{ grep '^#' $F
+  for room in none shelf cupboard bed shelf-cupboard shelf-bed cupboard-bed all-three; do
+    grep -m1 -o '{"run".*' logs/$room.log
+  done; } > $F.new && mv $F.new $F
+./gradlew testDebugUnitTest
+```
+
+If the end states have changed, the tests say so. Change the eight in `RoomsAtRestTest` only once ten replays of each room agree.
+
+### The rules a set of nights must pass
+
+`NightRules.problems` in `model/Nights.kt` checks a set of nights against the table. Every night after the first must have a room that leaves a place hit, so there is something to get wrong. The last night must have a room with no places hit, so it can be got right. The three nights above pass. A last night with all three fixes fails: it has one room and nothing can go wrong in it.
+
+What the table says about the three nights, each pinned by a test:
+
+- On the second night every fix leaves one place hit: the bed with the shelf strapped, the way out with either of the other two. No room is safer than another by count, so that night never offers another go.
+- On the third night two of the three pairs leave no places hit. The pair that leaves the shelf loose still has the way out hit.
+- Of the four rooms with one strap, two still have the way out hit: the two where the strap is on the cupboard.
+
+### The record of a night
+
+`NightRecord` in `model/NightRecord.kt` holds the fixes used, the places hit with what rests there, and a call for each place that may still be unset. The wording has three rules, each with a test:
+
+- A count says what it counts: "2 of 3 places hit", and "No places hit" when there are none.
+- A wrong call is a sentence about the place and what is there: "You called the way out clear, but the shelf is in it." or "You called the bed not clear, but nothing heavy is on it."
+- The summary of a night says only whether its kit could have made a room with fewer places hit: "A safer room was possible with tonight's kit." or "No safer room was possible with tonight's kit." It never says which room.
+
+`ThreeNights` keeps the nights in order and offers "Play this night again" for a night where a safer room was possible. A night played again takes the place of its earlier record.
+
 ## How the shake is kept repeatable
 
 - Physics runs at life size in a hidden physics world. The model you see copies it at one tenth size. Small bodies never came to rest in the engine, life-size ones do.
@@ -140,7 +202,7 @@ System properties, read when the app starts, change the physics for trials, or w
 
 | Path | What it holds |
 | --- | --- |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size, the rules that turn the art data into boxes and triangles (`RoomArt.kt`), the reader for the model files (`Glb.kt`), and which model, shadow and loose books go with which piece (`RoomModels.kt`) |
+| `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size, the rules that turn the art data into boxes and triangles (`RoomArt.kt`), the reader for the model files (`Glb.kt`), which model, shadow and loose books go with which piece (`RoomModels.kt`), what the stored shake does to each of the eight rooms (`RoomsAtRest.kt`), the three nights and their rules (`Nights.kt`), and the record of a night with its wording (`NightRecord.kt`) |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/sim` | The physics room and the controller that runs a shake |
 | `app/src/main/java/com/kaungzinhein/shakethehouse/view` | The drawn room. `Palette.kt` hands out every colour, read from the palette file, and the shade of each face |
 | `art` | What the room looks like: `models` (the model files and their list), `room-art.json` (every box), `tokens.json` (the palette), the scene and script the models are built from, a preview renderer, proposed panel wording and a mark |
