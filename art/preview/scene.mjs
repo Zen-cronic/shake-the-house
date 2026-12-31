@@ -206,7 +206,7 @@ async function grid(){
    ['floor','Floor',[.42,.64,1]],['back','Back wall',[.5,.36,1]],['left','Left wall',[1,.43,.59]],['right','Right wall',[-1,.43,.59]],['bedMove','Moved bed',[.23,1,1]]
  ]
  ctx.fillStyle=palette.ink;ctx.font='800 60px "Baloo 2"'
- ctx.fillText('Shake the house',64,86)
+ ctx.fillText('Tremblay',64,86)
  ctx.font='30px "Atkinson Hyperlegible"'
  ctx.fillText('The books and box move with the shelf. Each piece is shown at its own scale.',661,80)
  for(const [i,[ids,title,dir]] of cells.entries()){

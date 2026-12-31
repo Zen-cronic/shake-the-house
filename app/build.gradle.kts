@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "com.kaungzinhein.shakethehouse"
+    namespace = "com.kaungzinhein.tremblay"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.kaungzinhein.shakethehouse"
+        applicationId = "com.kaungzinhein.tremblay"
         minSdk = 35
         targetSdk = 35
         versionCode = 1
@@ -119,7 +119,7 @@ abstract class GenerateRoomArt : DefaultTask() {
         val fittings = (art["fittings"] as Map<*, *>).entries.toList()
         val out = StringBuilder()
         out.append("// Written by the build from art/room-art.json and art/tokens.json. Change those files, not this one.\n")
-        out.append("package com.kaungzinhein.shakethehouse.model\n\n")
+        out.append("package com.kaungzinhein.tremblay.model\n\n")
         out.append("object RoomArtData {\n")
         out.append("    const val BOARD_BEVEL = ${num(art["boardBevel"])}\n")
         out.append("    const val PALETTE_OPTION = $option\n")
@@ -139,7 +139,7 @@ abstract class GenerateRoomArt : DefaultTask() {
         fittings.forEachIndexed { i, entry -> out.append("\n    private fun fitting$i() = ${group(entry.key, entry.value as Map<*, *>)}\n") }
         out.append("}\n")
 
-        val file = outputDir.get().file("com/kaungzinhein/shakethehouse/model/RoomArtData.kt").asFile
+        val file = outputDir.get().file("com/kaungzinhein/tremblay/model/RoomArtData.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(out.toString())
 
@@ -150,7 +150,7 @@ abstract class GenerateRoomArt : DefaultTask() {
             ?: throw GradleException("manifest.json: no file gives a strengthRange for the shadow")
         val data = StringBuilder()
         data.append("// Written by the build from art/models/manifest.json. Change that file, not this one.\n")
-        data.append("package com.kaungzinhein.shakethehouse.model\n\n")
+        data.append("package com.kaungzinhein.tremblay.model\n\n")
         data.append("object RoomModelData {\n")
         data.append("    /** How solid the shadow under a piece is at its darkest. */\n")
         data.append("    const val SHADOW_STRENGTH = ${num((shadow["strengthRange"] as List<*>)[1])}\n\n")
@@ -168,7 +168,7 @@ abstract class GenerateRoomArt : DefaultTask() {
             data.append("        ModelFile(${fields.joinToString(", ")}),\n")
         }
         data.append("    )\n}\n")
-        outputDir.get().file("com/kaungzinhein/shakethehouse/model/RoomModelData.kt").asFile.writeText(data.toString())
+        outputDir.get().file("com/kaungzinhein/tremblay/model/RoomModelData.kt").asFile.writeText(data.toString())
     }
 }
 

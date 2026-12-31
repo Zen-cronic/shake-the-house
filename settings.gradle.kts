@@ -27,6 +27,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ShakeTheHouse"
+rootProject.name = "Tremblay"
 
 include(":app")

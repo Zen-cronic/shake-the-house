@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Shake the house</string>
+    <string name="app_name">Tremblay</string>
 
     <string name="status_ready">Strong shaking for about seven seconds. Furniture may fall. Stop ends it.</string>
     <string name="status_settling">The room is settling before the shake.</string>

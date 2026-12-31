@@ -1,4 +1,4 @@
-# Shake the house
+# Tremblay
 
 ## Words to use throughout
 
@@ -17,7 +17,7 @@ Keep the system theme, layout, item names, resource keys, format arguments and c
 
 | Key | Current | Proposed | Why and first reading |
 |---|---|---|---|
-| `app_name` | Shake the house | Shake the house | The title already names the action and object. |
+| `app_name` | Tremblay | Tremblay | A short name to remember. The first line on the panel says what the app does. |
 | `status_ready` | Strong shaking for about seven seconds. Furniture may fall. Stop ends it. | This model replays the same strong shake for about seven seconds. Furniture may fall. Press Stop to end it. | I know what moves, for how long and how to stop it. The model repeats one motion. |
 | `status_settling` | The room is settling before the shake. | The room is settling before the shake. | The shake has yet to start. |
 | `status_shaking` | The room is shaking hard. Standing would be difficult. | The room is shaking hard. Standing would be difficult. | The room moves. I have no instruction to stand up. |

@@ -7,16 +7,16 @@ needed beyond the glTF exporter that ships with Blender. Blender 5.2.2 was used.
 
 ## Rebuild
 
-1. Open `art/blender/shake-the-house.blend` in Blender (or a new empty file; the script empties the
+1. Open `art/blender/tremblay.blend` in Blender (or a new empty file; the script empties the
    file it runs in, so never run it in another project's file).
 2. In the Scripting tab's Python console, run:
 
    ```python
    import runpy
-   runpy.run_path("/full/path/to/shake-the-house/art/blender/build_room.py", run_name="__main__")
+   runpy.run_path("/full/path/to/tremblay/art/blender/build_room.py", run_name="__main__")
    ```
 
-   That runs every stage in order and saves `shake-the-house.blend`. It takes about ten seconds for
+   That runs every stage in order and saves `tremblay.blend`. It takes about ten seconds for
    the room, bake, export, check and stills, and about two and a half minutes more for the
    background (Cycles on the processor).
 3. To run one stage, load the script without running it and call the stage:

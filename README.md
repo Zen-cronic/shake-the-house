@@ -1,4 +1,4 @@
-# Shake the house
+# Tremblay
 
 A small flat sits in front of you like a doll's house. You take hold of it and that starts an earthquake: strong shaking for seven seconds. The shelf tips, the cupboard comes down on the bed. Touch the figure under the desk and you are under that desk at life size. Go back out, strap the shelf, strap the cupboard, move the bed, and run the same shake again to see what changed.
 
@@ -35,7 +35,7 @@ ADB="$PICO_HOME/6.3/emulator/system-images/platform-tools/adb -s emulator-5554"
 
 # 3. Install and start
 $ADB install -r app/build/outputs/apk/debug/app-debug.apk
-$ADB shell am start -n com.kaungzinhein.shakethehouse/.platform.LaunchActivity
+$ADB shell am start -n com.kaungzinhein.tremblay/.platform.LaunchActivity
 ```
 
 The room appears in front of you with a panel to its right.
@@ -71,8 +71,8 @@ What is still drawn from boxes: the straps and the floor markings, which change 
 A debug build keeps the boxes of every piece as well, so the two can be compared in the same frame:
 
 ```bash
-$ADB shell am broadcast -a com.kaungzinhein.shakethehouse.DEBUG --es cmd draw --es style boxes
-$ADB shell am broadcast -a com.kaungzinhein.shakethehouse.DEBUG --es cmd draw --es style models
+$ADB shell am broadcast -a com.kaungzinhein.tremblay.DEBUG --es cmd draw --es style boxes
+$ADB shell am broadcast -a com.kaungzinhein.tremblay.DEBUG --es cmd draw --es style models
 ```
 
 How the boxes work:
@@ -103,7 +103,7 @@ A debug build listens for a broadcast that replays the stored shake a number of 
 
 ```bash
 $ADB logcat -c
-$ADB shell am broadcast -a com.kaungzinhein.shakethehouse.DEBUG --es cmd replay --ei runs 10
+$ADB shell am broadcast -a com.kaungzinhein.tremblay.DEBUG --es cmd replay --ei runs 10
 # The broadcast returns at once. Ten runs take about two and a half minutes, so wait for the summary.
 until $ADB logcat -d -s ShakeTest | grep -q SUMMARY; do sleep 5; done
 $ADB logcat -d -s ShakeTest
@@ -202,11 +202,11 @@ What the table says about the three nights, each pinned by a test:
 
 | Path | What it holds |
 | --- | --- |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size, the rules that turn the art data into boxes and triangles (`RoomArt.kt`), the reader for the model files (`Glb.kt`), which model, shadow and loose books go with which piece (`RoomModels.kt`), what the stored shake does to each of the eight rooms (`RoomsAtRest.kt`), the three nights and their rules (`Nights.kt`), and the record of a night with its wording (`NightRecord.kt`) |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/sim` | The physics room and the controller that runs a shake |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/view` | The drawn room. `Palette.kt` hands out every colour, read from the palette file, and the shade of each face |
+| `app/src/main/java/com/kaungzinhein/tremblay/model` | Plain Kotlin: geometry, the stored shake, the room and its furniture, the result rules, the panel's table values, the placement at life size, the rules that turn the art data into boxes and triangles (`RoomArt.kt`), the reader for the model files (`Glb.kt`), which model, shadow and loose books go with which piece (`RoomModels.kt`), what the stored shake does to each of the eight rooms (`RoomsAtRest.kt`), the three nights and their rules (`Nights.kt`), and the record of a night with its wording (`NightRecord.kt`) |
+| `app/src/main/java/com/kaungzinhein/tremblay/sim` | The physics room and the controller that runs a shake |
+| `app/src/main/java/com/kaungzinhein/tremblay/view` | The drawn room. `Palette.kt` hands out every colour, read from the palette file, and the shade of each face |
 | `art` | What the room looks like: `models` (the model files and their list), `room-art.json` (every box), `tokens.json` (the palette), the scene and script the models are built from, a preview renderer, proposed panel wording and a mark |
-| `app/src/main/java/com/kaungzinhein/shakethehouse/content` | The stage, the panel, hand input and the debug trigger. Panel sizes are at the top of `ControlPanel.kt` |
+| `app/src/main/java/com/kaungzinhein/tremblay/content` | The stage, the panel, hand input and the debug trigger. Panel sizes are at the top of `ControlPanel.kt` |
 | `tools/make_recorded_shake.py` | Writes the stored shake |
 | `tools/sample_colours.py` | Compares the colours in a capture with the palette, at the points listed in `tools/sample-points` |
 

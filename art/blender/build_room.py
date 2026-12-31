@@ -1,4 +1,4 @@
-"""Shake the house: the room, its baked shading and its GLB files, built from the art data.
+"""Tremblay: the room, its baked shading and its GLB files, built from the art data.
 
 Run inside Blender (5.2 was used). From an empty file:
 
@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
 ART = os.path.dirname(HERE)
 MODELS = os.path.join(ART, "models")
 PREVIEW = os.path.join(ART, "preview", "blender")
-BLEND = os.path.join(HERE, "shake-the-house.blend")
+BLEND = os.path.join(HERE, "tremblay.blend")
 CAPTURE_12 = os.path.join(os.path.dirname(ART), "captures", "packet-3", "12-table-after-the-shake-16x9.png")
 
 # Palette option to bake. None takes the one tokens.json marks as provisional.

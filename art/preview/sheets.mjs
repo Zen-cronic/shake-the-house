@@ -107,7 +107,7 @@ export async function sheets({page,base,out,art,root,routes}){
    }
    save('options-palette')
    start(1024,506)
-   label('Shake the house',44,65,38,true)
+   label('Tremblay',44,65,38,true)
    const variants=[svg,svg.replace(/d="M0 [^"]+"/,'d="M0 6 8 0l8 6v10H0Zm2 1v1h12V7L8 2.6ZM2 10v4h4v-4Z"').replace('M10 10h6v6h-6z','M8 10h6v4H8z'),svg.replace(p.tape,p.ink)]
    for(const [i,size] of [16,32,48,128].entries()){
      const x=407+i*148
